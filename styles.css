@@ -208,3 +208,14 @@ body :where(.section-heading h2, .panel-heading h3, .page-heading h1) {
   .connection-pill { display:none; }
   .theme-toggle { width:36px; height:36px; }
 }
+
+/* Acesso por conta */
+.auth-divider{display:flex;align-items:center;gap:12px;margin:18px 0 12px;color:var(--muted);font-size:13px}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:var(--line)}
+.auth-note{font-size:13px!important;text-align:center;margin:12px 0 0!important}
+#auth-form{display:grid;gap:12px}
+#auth-form .form-field{min-width:0}
+#auth-form .button{margin-top:5px}
+#auth-form input{font-size:16px;padding:13px}
+#auth-mode-toggle,#auth-back-button{margin-top:8px}
+:root[data-theme="dark"] .auth-divider{color:var(--muted)}
