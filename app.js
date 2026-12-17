@@ -1011,6 +1011,25 @@
     showModal('suggestion-modal');
   }
 
+  // Tema claro/escuro com preferência persistida neste navegador.
+  const THEME_KEY = 'chacara-theme';
+  function applyTheme(theme){
+    const dark = theme === 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const button = $('#theme-toggle');
+    if(button){
+      button.textContent = dark ? '☀' : '☾';
+      button.setAttribute('aria-label', dark ? 'Ativar modo claro' : 'Ativar modo noturno');
+      button.title = dark ? 'Ativar modo claro' : 'Ativar modo noturno';
+    }
+  }
+  applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+  $('#theme-toggle')?.addEventListener('click',()=>{
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY,next);
+    applyTheme(next);
+  });
+
   // Eventos
   $$('.nav-link').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.view)));
   $$('[data-go]').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.go)));
