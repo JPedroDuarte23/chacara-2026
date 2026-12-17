@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14251f">
+  <meta name="description" content="Planejamento colaborativo da viagem de Réveillon: orçamento, compras, refeições e votações.">
+  <title>Réveillon na Chácara — Planejamento do grupo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Início">
+      <span class="brand-mark">✳</span>
+      <span><strong>Réveillon</strong><small>na chácara · 2026/27</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Navegação principal">
+      <button class="nav-link active" data-view="overview">Visão geral</button>
+      <button class="nav-link" data-view="shopping">Lista de compras</button>
+      <button class="nav-link" data-view="meals">Refeições</button>
+      <button class="nav-link" data-view="votes">Sugestões & votos <span id="pending-count" class="nav-count">0</span></button>
+    </nav>
+    <div class="top-actions">
+      <span class="connection-pill" id="connection-status"><i></i> Verificando</span>
+      <button class="avatar-button" id="profile-button" title="Perfil"><span id="avatar-initial">V</span></button>
+      <button class="button button-dark button-small" id="share-button">Compartilhar <span aria-hidden="true">↗</span></button>
+    </div>
+    <button class="mobile-menu" id="mobile-menu" aria-label="Abrir menu">☰</button>
+  </header>
+
+  <main class="shell" id="inicio">
+
+    <div class="demo-banner" id="demo-banner" hidden>
+      <span class="demo-icon">ⓘ</span>
+      <div><strong>Modo demonstração</strong><span>As mudanças ficam salvas somente neste navegador. Configure o Supabase para compartilhar dados reais com o grupo.</span></div>
+      <a href="README.md" target="_blank" rel="noreferrer">Como configurar ↗</a>
+    </div>
+
+    <section class="view-panel active" id="view-overview">
+      <div class="section-heading">
+        <div><span class="section-kicker">O PLANO EM NÚMEROS</span><h2>Resumo da viagem</h2></div>
+        <span class="last-updated" id="last-updated">Valores do relatório consolidado</span>
+      </div>
+      <div class="metric-grid">
+        <article class="metric-card metric-main">
+          <div class="metric-top"><span>Orçamento do cenário</span><span class="metric-symbol">R$</span></div>
+          <strong class="metric-value" id="metric-total">R$ 3.182,85</strong>
+          <div class="metric-foot"><span id="metric-scenario-label">Base · lista completa</span><span class="metric-trend">↗</span></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span>Por pessoa</span><span class="metric-symbol">÷12</span></div>
+          <strong class="metric-value" id="metric-person">R$ 265,24</strong>
+          <div class="metric-foot"><span>Rateio igualitário</span><span class="metric-muted">12 amigos</span></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span>Carnes para o churrasco</span><span class="metric-symbol">♨</span></div>
+          <strong class="metric-value">21,0 <small>kg</small></strong>
+          <div class="metric-foot"><span>100% a vácuo/lacradas</span><span class="metric-muted">+ 49 espetos de coalho</span></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span>Itens revisáveis</span><span class="metric-symbol">✳</span></div>
+          <strong class="metric-value" id="metric-optional">R$ 290,17</strong>
+          <div class="metric-foot"><span>5 blocos opcionais</span><span class="metric-muted">R$ 24,18 por pessoa</span></div>
+        </article>
+      </div>
+
+      <div class="content-grid overview-grid">
+        <section class="panel budget-panel">
+          <div class="panel-heading">
+            <div><span class="section-kicker">SIMULADOR</span><h3>Escolha o cenário</h3></div>
+            <span class="subtle-tag">Atualiza em tempo real</span>
+          </div>
+          <div class="scenario-grid" id="scenario-grid">
+            <button class="scenario-card" data-scenario="economic"><span class="scenario-name">Econômico</span><strong>R$ 2.772,97</strong><small>R$ 231,08 / pessoa</small><span class="scenario-desc">Ofertas + app atacarejo</span></button>
+            <button class="scenario-card selected" data-scenario="base"><span class="scenario-name">Base / equilibrado</span><strong>R$ 3.182,85</strong><small>R$ 265,24 / pessoa</small><span class="scenario-desc">Atacarejo SP + Swift</span></button>
+            <button class="scenario-card" data-scenario="premium"><span class="scenario-name">Premium</span><strong>R$ 3.708,32</strong><small>R$ 309,03 / pessoa</small><span class="scenario-desc">Marcas topo + conforto</span></button>
+          </div>
+          <div class="budget-divider"></div>
+          <div class="budget-line"><div><b>Lista essencial</b><small>Sem os cinco blocos opcionais</small></div><strong id="essential-total">R$ 2.892,68</strong></div>
+          <div class="budget-line"><div><b>Adicionais selecionados</b><small id="selected-optional-label">5 de 5 blocos incluídos</small></div><strong id="selected-optional-total">+ R$ 290,17</strong></div>
+          <div class="budget-total"><span>Total estimado</span><strong id="budget-total">R$ 3.182,85</strong><small id="budget-per-person">R$ 265,24 por pessoa</small></div>
+          <div class="budget-footnote">Valores-base e estabelecimentos conforme a cotação detalhada dos 59 itens. Econômico e Premium são cenários gerais, não cotações unitárias.</div>
+        </section>
+
+        <section class="panel optional-panel">
+          <div class="panel-heading">
+            <div><span class="section-kicker">SIMULE O ORÇAMENTO</span><h3>O que entra no seu cenário?</h3></div>
+            <span class="yellow-dot"></span>
+          </div>
+          <p class="panel-intro">Marque ou desmarque os adicionais para simular o impacto no rateio. Para uma decisão coletiva, crie uma proposta na área de votações.</p>
+          <div class="optional-list" id="optional-list"></div>
+          <div class="optional-impact"><span>Impacto dos adicionais</span><strong id="optional-impact-value">+ R$ 24,18 <small>/ pessoa</small></strong></div>
+        </section>
+      </div>
+
+      <section class="panel meat-panel">
+        <div class="panel-heading meat-heading">
+          <div><span class="section-kicker">CHURRASCO DE RÉVEILLON</span><h3>21 kg na grelha, quatro turnos</h3><p class="panel-intro">Mix dividido entre bovinos, aves e suínos. Todas as carnes devem ser compradas a vácuo ou lacradas de fábrica.</p></div>
+          <div class="meat-total"><strong>R$ 1.053,69</strong><small>subtotal das carnes · cenário base</small></div>
+        </div>
+        <div class="meat-composition">
+          <div class="composition-item"><div class="composition-label"><span class="legend-dot beef"></span><b>Bovinos</b><strong>12,5 kg</strong></div><div class="composition-track"><span style="width:59.5%"></span></div><small>59,5% do mix</small></div>
+          <div class="composition-item"><div class="composition-label"><span class="legend-dot poultry"></span><b>Aves</b><strong>5,0 kg</strong></div><div class="composition-track"><span style="width:23.8%"></span></div><small>23,8% do mix</small></div>
+          <div class="composition-item"><div class="composition-label"><span class="legend-dot pork"></span><b>Suínos & linguiças</b><strong>3,5 kg</strong></div><div class="composition-track"><span style="width:16.7%"></span></div><small>16,7% do mix</small></div>
+        </div>
+        <div class="meat-bottom"><span>Queijo coalho em espeto: <b>7 pacotes · 49 unidades</b></span><button class="text-button" data-go="shopping">Ver lista completa <span>→</span></button></div>
+      </section>
+
+      <section class="panel stock-panel">
+        <div class="panel-heading"><div><span class="section-kicker">JÁ ESTÁ GARANTIDO</span><h3>Bebidas compradas antecipadamente</h3><p class="panel-intro">Bebidas alcoólicas e energéticos ficam 100% fora do orçamento de compras desta página.</p></div><div class="stock-highlight"><strong>10,85 L</strong><small>de bebidas base para drinks</small></div></div>
+        <div class="stock-grid">
+          <div><b>Destilados e licores</b><p>Smirnoff 1,75 L · Absolut Original 1 L · Absolut Vanilla 750 ml · Jack Daniel’s 2 × 1 L · Jim Beam White 1 L · Malibu 750 ml · Licor 43 3 × 700 ml · Ballena 750 ml · Don Luiz / Don Cream 750 ml.</p></div>
+          <div><b>Brinde e energéticos</b><p>2 espumantes Garibaldi de 750 ml e 24 L de energético Baly. O estoque representa cerca de 217 doses padrão de 50 ml e 10 taças de espumante para o brinde.</p></div>
+        </div>
+      </section>
+
+      <div class="content-grid lower-grid">
+        <section class="panel compact-panel">
+          <div class="panel-heading"><div><span class="section-kicker">PROGRAMAÇÃO</span><h3>O que vamos comer</h3></div><button class="text-button" data-go="meals">Ver tudo →</button></div>
+          <div class="meal-preview" id="meal-preview"></div>
+        </section>
+        <section class="panel compact-panel next-panel">
+          <div class="panel-heading"><div><span class="section-kicker">PARTICIPAÇÃO</span><h3>Decidam juntos</h3></div><span class="vote-icon">↗</span></div>
+          <p class="panel-intro">Pensou em trocar uma carne, incluir um acompanhamento ou cortar algo? Abra uma proposta e deixe o grupo votar.</p>
+          <button class="button button-dark full-button" data-go="votes">Abrir sugestões e votações <span>→</span></button>
+          <div class="vote-mini-stats"><div><b id="vote-pending-small">0</b><span>em votação</span></div><div><b id="vote-approved-small">0</b><span>aprovadas</span></div><div><b id="member-count-small">1</b><span>participantes</span></div></div>
+        </section>
+      </div>
+
+      <section class="report-details">
+        <details class="report-detail">
+          <summary><span><b>Premissas e regras do planejamento</b><small>Como as quantidades foram dimensionadas para o grupo</small></span><span class="details-plus">＋</span></summary>
+          <div class="report-detail-body"><div class="premise-grid">
+            <div><b>Churrasco reforçado</b><p>21 kg de carnes em quatro turnos, com 12,5 kg bovinos, 5 kg de aves e 3,5 kg de suínos/linguiças. Todas as peças devem ser a vácuo ou lacradas.</p></div>
+            <div><b>Acompanhamentos enxutos</b><p>Vinagrete reduzido para 7 pessoas; arroz em um pacote de 2 kg para o strogonoff e quem come no churrasco; farofa em um pacote de 400 g.</p></div>
+            <div><b>Café da manhã simples</b><p>Pão de forma, requeijão e margarina, sem frios, ovos, bolo, frutas ou snacks. O café de saída aproveita sobras.</p></div>
+            <div><b>Bebidas e hidratação</b><p>33,2 L de sucos, divididos entre 17 L de néctar e 16,2 L de sucos naturais/integrais, além de 14 L de refrigerantes e 45 L de água.</p></div>
+            <div><b>Leite e café</b><p>6 L de leite para cerca de metade do grupo e um vidro de 200 g de café solúvel, pois menos da metade consome café.</p></div>
+            <div><b>Sem extras já descartados</b><p>Strogonoff sem champignon, sem mixers ou frutas para caipirinha, sem espumante adicional e sem copos descartáveis. Gelo unificado em 50 kg.</p></div>
+          </div></div>
+        </details>
+        <details class="report-detail">
+          <summary><span><b>Oportunidades de economia</b><small>Oito trocas sugeridas no relatório, mantendo o volume geral</small></span><span class="details-plus">＋</span></summary>
+          <div class="report-detail-body"><div class="savings-list">
+            <div><span>Trocar 1 kg de picanha + 1 kg de baby beef/chorizo por ancho + assado de tiras ou cupim</span><b>− R$ 41,00</b></div>
+            <div><span>Comprar 50 kg de gelo em distribuidora local, em sacos de 10 kg</span><b>− R$ 29,00</b></div>
+            <div><span>Usar 600 g de mussarela/prato no hambúrguer em vez de 2 cheddar Polenghi</span><b>− R$ 28,60</b></div>
+            <div><span>Trocar 30 garrafas de água por 3 galões de 20 L, se houver bebedouro</span><b>− R$ 23,70</b></div>
+            <div><span>Escolher pão de queijo Massa Leve nos 4 kg</span><b>− R$ 20,00</b></div>
+            <div><span>Trocar espetinho de coração pronto por 1 kg de coração congelado solto</span><b>− R$ 18,00</b></div>
+            <div><span>Fazer blend artesanal de acém + peito moído para os hambúrgueres</span><b>− R$ 17,76</b></div>
+            <div><span>Comprar tulipa Copacol na oferta de 2 unidades ou mais</span><b>− R$ 12,00</b></div>
+          </div><div class="savings-total"><span>Economia potencial total</span><strong>R$ 190,06</strong><small>Orçamento base estimado após as oito trocas: R$ 2.992,79 · R$ 249,40 por pessoa.</small></div></div>
+        </details>
+        <details class="report-detail">
+          <summary><span><b>Roteiro de compras</b><small>Três paradas para distribuir as compras entre 28 e 30/12</small></span><span class="details-plus">＋</span></summary>
+          <div class="report-detail-body"><div class="premise-grid">
+            <div><b>1 · Atacarejo principal</b><p>Atacadão, Assaí ou Tenda para mercearia, sucos, refrigerantes, água, pães, carvão e limpeza. Conferir os aplicativos e descontos antes do caixa.</p></div>
+            <div><b>2 · Swift + peças a vácuo</b><p>Concentrar carnes lacradas na Swift e completar com peças a vácuo do Tenda/Atacadão. Evitar carnes fracionadas no balcão.</p></div>
+            <div><b>3 · Hortifrúti + gelo local</b><p>Comprar hortifrúti na véspera (29/12) e gelo perto da chácara na chegada (30/12), com reposição de 25 kg em 01/01.</p></div>
+          </div></div>
+        </details>
+      </section>
+    </section>
+
+    <section class="view-panel" id="view-shopping">
+      <div class="section-heading page-heading">
+        <div><span class="section-kicker">CHECKLIST COMPARTILHADO</span><h2>Lista de compras</h2><p>Consultem os produtos, marquem o que já foi comprado e sugiram ajustes.</p></div>
+        <button class="button button-dark" id="new-suggestion-from-list">＋ Sugerir alteração</button>
+      </div>
+      <div class="shopping-summary" id="shopping-summary"></div>
+      <div class="shopping-toolbar">
+        <label class="search-field"><span>⌕</span><input id="item-search" type="search" placeholder="Buscar item ou categoria..."></label>
+        <div class="filter-chips" id="category-filters"></div>
+      </div>
+      <div class="shopping-list" id="shopping-list"></div>
+      <div class="source-note"><b>Nota sobre os preços:</b> o relatório original informa 59 itens, mas o arquivo enviado não contém a tabela completa de produtos e preços. Esta página carrega os itens e valores que aparecem detalhados no documento; os demais permanecem no saldo consolidado do orçamento e podem ser detalhados pelo grupo.</div>
+    </section>
+
+    <section class="view-panel" id="view-meals">
+      <div class="section-heading page-heading">
+        <div><span class="section-kicker">30 DE DEZEMBRO A 03 DE JANEIRO</span><h2>Programação das refeições</h2><p>Cardápio previsto para as 12 pessoas. Ajustem pela área de sugestões.</p></div>
+      </div>
+      <div class="meal-timeline" id="meal-timeline"></div>
+      <section class="panel logistics-panel">
+        <div class="panel-heading"><div><span class="section-kicker">ANTES DE SAIR</span><h3>Logística que não podemos esquecer</h3></div></div>
+        <div class="logistics-grid">
+          <div class="logistics-card"><span>01</span><div><b>Geladeira e freezer</b><p>Descongelar as carnes na parte inferior da geladeira com 12–24 h de antecedência, nunca fora dela no calor. Confirmar se há Air Fryer ou forno.</p></div></div>
+          <div class="logistics-card"><span>02</span><div><b>Carvão por turno</b><p>Separar 1 saco de 5 kg para cada um dos quatro turnos de churrasco e reservar o quinto para estender a virada ou grelhar hambúrgueres.</p></div></div>
+          <div class="logistics-card"><span>03</span><div><b>Gelo</b><p>São 50 kg no total: comprar 25 kg na chegada e repor os outros 25 kg em 01/01.</p></div></div>
+          <div class="logistics-card"><span>04</span><div><b>Caixinha sugerida</b><p>R$ 280 por pessoa cobre o cenário base completo e deixa R$ 177,15 de margem para imprevistos ou gelo extra. Saldo devolvido via Pix.</p></div></div>
+        </div>
+      </section>
+    </section>
+
+    <section class="view-panel" id="view-votes">
+      <div class="section-heading page-heading">
+        <div><span class="section-kicker">A DECISÃO É COLETIVA</span><h2>Sugestões & votações</h2><p>Proponha uma adição, remoção ou alteração. A votação orienta o organizador antes de atualizar a lista oficial.</p></div>
+        <button class="button button-dark" id="new-suggestion-button">＋ Nova sugestão</button>
+      </div>
+      <div class="vote-summary-grid" id="vote-summary-grid"></div>
+      <div class="vote-tabs" id="vote-tabs">
+        <button class="vote-tab active" data-vote-filter="pending">Em votação</button>
+        <button class="vote-tab" data-vote-filter="approved">Aprovadas</button>
+        <button class="vote-tab" data-vote-filter="rejected">Não aprovadas</button>
+        <button class="vote-tab" data-vote-filter="all">Todas</button>
+      </div>
+      <div class="suggestions-list" id="suggestions-list"></div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-brand"><span class="brand-mark">✳</span><b>Réveillon na chácara</b></div>
+      <span>Feito para organizar a viagem — e aproveitar sem perrengue.</span>
+      <span id="footer-mode">Modo local</span>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="name-modal" hidden>
+    <div class="modal modal-narrow">
+      <button class="modal-close" data-close-modal aria-label="Fechar">×</button>
+      <div class="modal-icon">✳</div>
+      <span class="section-kicker">BEM-VINDO AO GRUPO</span>
+      <h2>Como podemos te chamar?</h2>
+      <p>Entre com um apelido para identificar suas sugestões e seus votos.</p>
+      <form id="name-form"><label class="field-label" for="display-name">Seu apelido</label><input id="display-name" maxlength="28" required placeholder="Ex.: João"><button class="button button-dark full-button" type="submit">Entrar no planejamento →</button></form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="suggestion-modal" hidden>
+    <div class="modal">
+      <button class="modal-close" data-close-modal aria-label="Fechar">×</button>
+      <span class="section-kicker">PROPOSTA DO GRUPO</span>
+      <h2>O que você sugere?</h2>
+      <p>As propostas ficam abertas para votação. O organizador atualiza a lista oficial após avaliar o resultado.</p>
+      <form id="suggestion-form" class="form-grid">
+        <div class="form-field full"><label class="field-label" for="suggestion-kind">Tipo de proposta</label><select id="suggestion-kind"><option value="add">Adicionar um item</option><option value="remove">Remover um item</option><option value="edit">Alterar um item existente</option></select></div>
+        <div class="form-field full" id="target-item-field" hidden><label class="field-label" for="target-item">Item da lista</label><select id="target-item"></select></div>
+        <div class="form-field full"><label class="field-label" for="suggestion-title">Nome / título</label><input id="suggestion-title" maxlength="90" required placeholder="Ex.: incluir pão francês no café"></div>
+        <div class="form-field"><label class="field-label" for="suggestion-category">Categoria</label><select id="suggestion-category"><option>Churrasco</option><option>Acompanhamentos</option><option>Café da manhã</option><option>Bebidas</option><option>Hot dog</option><option>Strogonoff</option><option>Hambúrguer</option><option>Sobremesa</option><option>Logística</option><option>Outro</option></select></div>
+        <div class="form-field"><label class="field-label" for="suggestion-quantity">Quantidade (opcional)</label><input id="suggestion-quantity" maxlength="50" placeholder="Ex.: 2 pacotes / 1,5 kg"></div>
+        <div class="form-field full"><label class="field-label" for="suggestion-details">Explique a ideia</label><textarea id="suggestion-details" rows="3" maxlength="500" placeholder="Por que vale a pena? Tem uma marca ou preço em mente?"></textarea></div>
+        <div class="form-field"><label class="field-label" for="suggestion-price">Impacto estimado (R$)</label><input id="suggestion-price" type="number" min="0" step="0.01" placeholder="Opcional"></div>
+        <div class="form-field form-hint"><span>💡</span><small>Informe o valor total estimado do item, não o preço por unidade.</small></div>
+        <div class="form-field full"><button class="button button-dark full-button" type="submit">Publicar para votação →</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="profile-modal" hidden>
+    <div class="modal modal-narrow">
+      <button class="modal-close" data-close-modal aria-label="Fechar">×</button>
+      <span class="section-kicker">SEU PERFIL</span><h2 id="profile-name-heading">Participante</h2>
+      <p id="profile-role">Participando do planejamento.</p>
+      <button class="button button-outline full-button" id="change-name-button">Alterar apelido</button>
+      <button class="text-button signout-button" id="signout-button">Sair deste dispositivo</button>
+      <div class="admin-tools" id="admin-tools" hidden><div class="admin-divider"></div><b>Organização</b><p>Você é o organizador deste quadro e pode aprovar ou recusar propostas.</p></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

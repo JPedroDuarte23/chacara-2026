@@ -1,0 +1,1062 @@
+(() => {
+  'use strict';
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const cfg = window.APP_CONFIG || {};
+  const cloudEnabled = Boolean(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase?.createClient);
+  const client = cloudEnabled ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+  const slug = cfg.GROUP_SLUG || 'reveillon-chacara-2026';
+  const STORE_KEY = 'chacara-reveillon-demo-v1';
+  const SCENARIOS = {
+    economic: { label: 'Econômico', full: 2772.97, essential: 2527.88, per: 231.08 },
+    base: { label: 'Base / equilibrado', full: 3182.85, essential: 2892.68, per: 265.24 },
+    premium: { label: 'Premium', full: 3708.32, essential: 3365.78, per: 309.03 }
+  };
+  const OPTIONAL_BLOCKS = [
+    { key: 'paes-queijo', name: 'Pães de queijo', quantity: '4 pacotes de 1 kg', detail: '1 kg por manhã nos quatro dias', economic: 71.60, base: 91.60, premium: 111.60 },
+    { key: 'pave', name: 'Sobremesa · Pavê de Bis', quantity: '1 receita para o grupo', detail: '3 leites condensados, 4 cremes de leite, 3 chocolates meio amargos, 2 Bis e Maizena', economic: 78.72, base: 86.88, premium: 96.41 },
+    { key: 'molhos', name: 'Molhos de churrasco', quantity: 'kit de molhos', detail: 'Alho, pimenta/tasty, chimichurri + azeite 500 ml e barbecue', economic: 61.84, base: 70.86, premium: 87.90 },
+    { key: 'batatas', name: 'Batatas · purê + fritas', quantity: '1,5 kg + 2 kg', detail: 'Batata inglesa para o purê do hot dog e pré-frita para o hambúrguer', economic: 28.35, base: 35.25, premium: 39.65 },
+    { key: 'milho', name: 'Milho verde · hot dog', quantity: '2 latas/sachês de 170 g', detail: 'Adicional opcional para o hot dog', economic: 4.58, base: 5.58, premium: 6.98 }
+  ];
+
+  const SEED_ITEMS = [
+  {
+    "id": "item-01",
+    "number": 1,
+    "name": "Picanha Bovina (peça a vácuo)",
+    "category": "Carnes do Churrasco",
+    "quantity": "3,0 kg",
+    "stop": "2 · Swift / Vácuo",
+    "base": 224.7,
+    "note": "Parada de compra: 2 · Swift / Vácuo."
+  },
+  {
+    "id": "item-02",
+    "number": 2,
+    "name": "Bife Ancho / Entrecôte (peça a vácuo)",
+    "category": "Carnes do Churrasco",
+    "quantity": "3,0 kg",
+    "stop": "2 · Swift / Vácuo",
+    "base": 179.7,
+    "note": "Parada de compra: 2 · Swift / Vácuo."
+  },
+  {
+    "id": "item-03",
+    "number": 3,
+    "name": "Maminha (1,5 kg) + Fraldinha (1,5 kg) a vácuo",
+    "category": "Carnes do Churrasco",
+    "quantity": "3,0 kg",
+    "stop": "2 · Swift / Vácuo",
+    "base": 158.7,
+    "note": "Parada de compra: 2 · Swift / Vácuo."
+  },
+  {
+    "id": "item-04",
+    "number": 4,
+    "name": "Baby Beef ou Bife de Chorizo (peça a vácuo)",
+    "category": "Carnes do Churrasco",
+    "quantity": "2,0 kg",
+    "stop": "2 · Swift / Vácuo",
+    "base": 131.8,
+    "note": "Parada de compra: 2 · Swift / Vácuo."
+  },
+  {
+    "id": "item-05",
+    "number": 5,
+    "name": "Bananinha Bovina / Entrecostela (a vácuo)",
+    "category": "Carnes do Churrasco",
+    "quantity": "1,5 kg",
+    "stop": "2 · Swift / Vácuo",
+    "base": 71.85,
+    "note": "Parada de compra: 2 · Swift / Vácuo."
+  },
+  {
+    "id": "item-06",
+    "number": 6,
+    "name": "Tulipa de Frango / Meio da Asa congelada lacrada",
+    "category": "Carnes do Churrasco",
+    "quantity": "3,0 kg",
+    "stop": "2 · Swift / Vácuo",
+    "base": 86.7,
+    "note": "Parada de compra: 2 · Swift / Vácuo."
+  },
+  {
+    "id": "item-07",
+    "number": 7,
+    "name": "Espetinho de Coração de Frango Temperado lacrado",
+    "category": "Carnes do Churrasco",
+    "quantity": "1,0 kg (1 emb.)",
+    "stop": "2 · Swift / Vácuo",
+    "base": 57.9,
+    "note": "Parada de compra: 2 · Swift / Vácuo."
+  },
+  {
+    "id": "item-08",
+    "number": 8,
+    "name": "Medalhão de Frango com Bacon congelado lacrado",
+    "category": "Carnes do Churrasco",
+    "quantity": "1,0 kg (2×500 g)",
+    "stop": "2 · Swift / Vácuo",
+    "base": 53.8,
+    "note": "Parada de compra: 2 · Swift / Vácuo."
+  },
+  {
+    "id": "item-09",
+    "number": 9,
+    "name": "Panceta Suína Temperada (peça a vácuo)",
+    "category": "Carnes do Churrasco",
+    "quantity": "1,0 kg",
+    "stop": "2 · Swift / Vácuo",
+    "base": 31.9,
+    "note": "Parada de compra: 2 · Swift / Vácuo."
+  },
+  {
+    "id": "item-10",
+    "number": 10,
+    "name": "Linguiça de Pernil Recheada c/ Queijo Coalho a vácuo",
+    "category": "Carnes do Churrasco",
+    "quantity": "1,0 kg",
+    "stop": "1 · Atacarejo",
+    "base": 29.79,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-11",
+    "number": 11,
+    "name": "Linguiça Toscana tradicional a vácuo",
+    "category": "Carnes do Churrasco",
+    "quantity": "1,5 kg",
+    "stop": "1 · Atacarejo",
+    "base": 26.85,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-12",
+    "number": 12,
+    "name": "Queijo Coalho em Espeto (49 espetos)",
+    "category": "Churrasco & Brasa",
+    "quantity": "7 pct (49 un.)",
+    "stop": "1 · Atacarejo",
+    "base": 125.3,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-13",
+    "number": 13,
+    "name": "Pão de Alho Tradicional/Bolinha (25 un.)",
+    "category": "Churrasco & Brasa",
+    "quantity": "5 pct (25 un.)",
+    "stop": "1 · Atacarejo",
+    "base": 59.5,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-14",
+    "number": 14,
+    "name": "Carvão Vegetal 5 kg (1/turno + 1 reserva)",
+    "category": "Churrasco & Brasa",
+    "quantity": "5 sacos (25 kg)",
+    "stop": "1 · Atacarejo",
+    "base": 149.5,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-15",
+    "number": 15,
+    "name": "Sal Grosso 1 kg (2 pct) + Acendedor Gel 500 g + Fósforo",
+    "category": "Churrasco & Brasa",
+    "quantity": "1 kit brasa",
+    "stop": "1 · Atacarejo",
+    "base": 18.28,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-16",
+    "number": 16,
+    "name": "Arroz Branco Tipo 1 (Churrasco 7/12 + Strogonoff)",
+    "category": "Churrasco & Brasa",
+    "quantity": "1 pct (2 kg)",
+    "stop": "1 · Atacarejo",
+    "base": 11.59,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-17",
+    "number": 17,
+    "name": "Farofa Pronta Tradicional 400 g",
+    "category": "Churrasco & Brasa",
+    "quantity": "1 pct (400 g)",
+    "stop": "1 · Atacarejo",
+    "base": 6.49,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-18",
+    "number": 18,
+    "name": "Kit Molhos: Alho 500 ml + Pimenta/Tasty + Barbecue",
+    "category": "Churrasco & Brasa",
+    "quantity": "3 frascos",
+    "stop": "1 · Atacarejo",
+    "base": 32.59,
+    "note": "Parada de compra: 1 · Atacarejo.",
+    "optionalKey": "molhos"
+  },
+  {
+    "id": "item-19",
+    "number": 19,
+    "name": "Kit Chimichurri (3 sachês 20 g) + Azeite Extra Virgem 500 ml",
+    "category": "Churrasco & Brasa",
+    "quantity": "1 kit (3+1)",
+    "stop": "1 · Atacarejo",
+    "base": 38.27,
+    "note": "Parada de compra: 1 · Atacarejo.",
+    "optionalKey": "molhos"
+  },
+  {
+    "id": "item-20",
+    "number": 20,
+    "name": "Suco Néctar Comum 1 L (Café da manhã / dia a dia)",
+    "category": "Bebidas & Gelo",
+    "quantity": "17 un. (17,0 L)",
+    "stop": "1 · Atacarejo",
+    "base": 149.43,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-21",
+    "number": 21,
+    "name": "Suco de Laranja Natural One 1,7 L (Refeições)",
+    "category": "Bebidas & Gelo",
+    "quantity": "6 un. (10,2 L)",
+    "stop": "1 · Atacarejo",
+    "base": 83.94,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-22",
+    "number": 22,
+    "name": "Suco de Uva Integral 1,5 L (Refeições)",
+    "category": "Bebidas & Gelo",
+    "quantity": "4 un. (6,0 L)",
+    "stop": "1 · Atacarejo",
+    "base": 63.6,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-23",
+    "number": 23,
+    "name": "Refrigerante 2 L (Coca-Cola / Guaraná Antarctica)",
+    "category": "Bebidas & Gelo",
+    "quantity": "7 un. (14,0 L)",
+    "stop": "1 · Atacarejo",
+    "base": 80.43,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-24",
+    "number": 24,
+    "name": "Água Mineral sem Gás 1,5 L",
+    "category": "Bebidas & Gelo",
+    "quantity": "30 un. (45,0 L)",
+    "stop": "1 · Atacarejo",
+    "base": 65.7,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-25",
+    "number": 25,
+    "name": "Gelo Comum em Cubos 5 kg (25 kg chegada + 25 kg 01/01)",
+    "category": "Bebidas & Gelo",
+    "quantity": "10 sacos (50 kg)",
+    "stop": "3 · Hortifrúti/Gelo",
+    "base": 119.0,
+    "note": "Parada de compra: 3 · Hortifrúti/Gelo."
+  },
+  {
+    "id": "item-26",
+    "number": 26,
+    "name": "Pão de Forma Pullman Tradicional 480 g",
+    "category": "Café da Manhã",
+    "quantity": "6 pct",
+    "stop": "1 · Atacarejo",
+    "base": 47.94,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-27",
+    "number": 27,
+    "name": "Requeijão Cremoso Tradicional 200 g",
+    "category": "Café da Manhã",
+    "quantity": "6 potes",
+    "stop": "1 · Atacarejo",
+    "base": 50.94,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-28",
+    "number": 28,
+    "name": "Margarina Cremosa com Sal 500 g",
+    "category": "Café da Manhã",
+    "quantity": "2 potes",
+    "stop": "1 · Atacarejo",
+    "base": 18.18,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-29",
+    "number": 29,
+    "name": "Leite Integral UHT 1 L (p/ ~6 integrantes)",
+    "category": "Café da Manhã",
+    "quantity": "6 L",
+    "stop": "1 · Atacarejo",
+    "base": 31.14,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-30",
+    "number": 30,
+    "name": "Achocolatado em Pó 400 g (Nescau / Toddy)",
+    "category": "Café da Manhã",
+    "quantity": "1 un. (400 g)",
+    "stop": "1 · Atacarejo",
+    "base": 8.99,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-31",
+    "number": 31,
+    "name": "Café Solúvel Granulado 200 g (dispensa filtro/coador)",
+    "category": "Café da Manhã",
+    "quantity": "1 vidro (200 g)",
+    "stop": "1 · Atacarejo",
+    "base": 35.9,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-32",
+    "number": 32,
+    "name": "Pão de Queijo Congelado 1 kg (1 kg/manhã × 4 dias)",
+    "category": "Café da Manhã",
+    "quantity": "4 pct (4,0 kg)",
+    "stop": "1 · Atacarejo",
+    "base": 91.6,
+    "note": "Parada de compra: 1 · Atacarejo.",
+    "optionalKey": "paes-queijo"
+  },
+  {
+    "id": "item-33",
+    "number": 33,
+    "name": "Salsicha Hot Dog (Pacote 3 kg)",
+    "category": "Hot Dog, Strogonoff & Burger",
+    "quantity": "1 pct (3,0 kg)",
+    "stop": "1 · Atacarejo",
+    "base": 31.9,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-34",
+    "number": 34,
+    "name": "Pão de Hot Dog (30 unidades)",
+    "category": "Hot Dog, Strogonoff & Burger",
+    "quantity": "3 pct (30 un.)",
+    "stop": "1 · Atacarejo",
+    "base": 35.97,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-35",
+    "number": 35,
+    "name": "Molho de Tomate Tradicional 300 g (Hot Dog + Strogonoff)",
+    "category": "Hot Dog, Strogonoff & Burger",
+    "quantity": "4 sachês",
+    "stop": "1 · Atacarejo",
+    "base": 11.96,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-36",
+    "number": 36,
+    "name": "Batata Palha Tradicional/Extrafina (Hot Dog + Strogonoff)",
+    "category": "Hot Dog, Strogonoff & Burger",
+    "quantity": "2 pct (800 g)",
+    "stop": "1 · Atacarejo",
+    "base": 31.98,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-37",
+    "number": 37,
+    "name": "Milho Verde em Conserva 170 g (Hot Dog)",
+    "category": "Hot Dog, Strogonoff & Burger",
+    "quantity": "2 un. (170 g)",
+    "stop": "1 · Atacarejo",
+    "base": 5.58,
+    "note": "Parada de compra: 1 · Atacarejo.",
+    "optionalKey": "milho"
+  },
+  {
+    "id": "item-38",
+    "number": 38,
+    "name": "Filé de Peito de Frango Congelado IQF (Strogonoff s/ champ.)",
+    "category": "Hot Dog, Strogonoff & Burger",
+    "quantity": "3,0 kg (3×1 kg)",
+    "stop": "1 · Atacarejo",
+    "base": 59.7,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-39",
+    "number": 39,
+    "name": "Creme de Leite 200 g (Strogonoff)",
+    "category": "Hot Dog, Strogonoff & Burger",
+    "quantity": "6 cx",
+    "stop": "1 · Atacarejo",
+    "base": 22.14,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-40",
+    "number": 40,
+    "name": "Ketchup (2×397 g) + Mostarda (1×255 g)",
+    "category": "Hot Dog, Strogonoff & Burger",
+    "quantity": "3 frascos",
+    "stop": "1 · Atacarejo",
+    "base": 37.7,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-41",
+    "number": 41,
+    "name": "Maionese Tradicional 500 g (Hot Dog + Burger)",
+    "category": "Hot Dog, Strogonoff & Burger",
+    "quantity": "2 potes",
+    "stop": "1 · Atacarejo",
+    "base": 23.98,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-42",
+    "number": 42,
+    "name": "Hambúrguer Bovino Congelado 150–180 g (24 un.)",
+    "category": "Hot Dog, Strogonoff & Burger",
+    "quantity": "24 un.",
+    "stop": "2 · Swift / Vácuo",
+    "base": 165.36,
+    "note": "Parada de compra: 2 · Swift / Vácuo."
+  },
+  {
+    "id": "item-43",
+    "number": 43,
+    "name": "Pão de Hambúrguer Tradicional / Brioche (24 un.)",
+    "category": "Hot Dog, Strogonoff & Burger",
+    "quantity": "4 pct (24 un.)",
+    "stop": "1 · Atacarejo",
+    "base": 56.76,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-44",
+    "number": 44,
+    "name": "Queijo Cheddar Fatiado Polenghi (32 fatias)",
+    "category": "Hot Dog, Strogonoff & Burger",
+    "quantity": "2 emb.",
+    "stop": "1 · Atacarejo",
+    "base": 53.8,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-45",
+    "number": 45,
+    "name": "Batata Pré-Frita Congelada 2 kg (Hambúrguer)",
+    "category": "Hot Dog, Strogonoff & Burger",
+    "quantity": "1 pct (2,0 kg)",
+    "stop": "1 · Atacarejo",
+    "base": 24.9,
+    "note": "Parada de compra: 1 · Atacarejo.",
+    "optionalKey": "batatas"
+  },
+  {
+    "id": "item-46",
+    "number": 46,
+    "name": "Tomate (1,2 kg Vinagrete 7/12 + 0,5 kg Burger)",
+    "category": "Hortifrúti",
+    "quantity": "1,7 kg",
+    "stop": "3 · Hortifrúti/Gelo",
+    "base": 19.55,
+    "note": "Parada de compra: 3 · Hortifrúti/Gelo."
+  },
+  {
+    "id": "item-47",
+    "number": 47,
+    "name": "Cebola (0,5 kg Vinagrete + 0,8 kg Cozinha)",
+    "category": "Hortifrúti",
+    "quantity": "1,3 kg",
+    "stop": "3 · Hortifrúti/Gelo",
+    "base": 10.27,
+    "note": "Parada de compra: 3 · Hortifrúti/Gelo."
+  },
+  {
+    "id": "item-48",
+    "number": 48,
+    "name": "Pimentão Verde (0,3 kg) + Cheiro-Verde (1 maço) + Alface (2 pés)",
+    "category": "Hortifrúti",
+    "quantity": "1 kit frescos",
+    "stop": "3 · Hortifrúti/Gelo",
+    "base": 16.5,
+    "note": "Parada de compra: 3 · Hortifrúti/Gelo."
+  },
+  {
+    "id": "item-49",
+    "number": 49,
+    "name": "Batata Inglesa para Purê (Hot Dog)",
+    "category": "Hortifrúti",
+    "quantity": "1,5 kg",
+    "stop": "3 · Hortifrúti/Gelo",
+    "base": 10.35,
+    "note": "Parada de compra: 3 · Hortifrúti/Gelo.",
+    "optionalKey": "batatas"
+  },
+  {
+    "id": "item-50",
+    "number": 50,
+    "name": "Leite Condensado 395 g (Pavê de Bis)",
+    "category": "Sobremesa (Pavê de Bis)",
+    "quantity": "3 cx",
+    "stop": "1 · Atacarejo",
+    "base": 19.47,
+    "note": "Parada de compra: 1 · Atacarejo.",
+    "optionalKey": "pave"
+  },
+  {
+    "id": "item-51",
+    "number": 51,
+    "name": "Creme de Leite 200 g (Pavê de Bis)",
+    "category": "Sobremesa (Pavê de Bis)",
+    "quantity": "4 cx",
+    "stop": "1 · Atacarejo",
+    "base": 14.76,
+    "note": "Parada de compra: 1 · Atacarejo.",
+    "optionalKey": "pave"
+  },
+  {
+    "id": "item-52",
+    "number": 52,
+    "name": "Chocolate Meio Amargo (barras p/ Ganache)",
+    "category": "Sobremesa (Pavê de Bis)",
+    "quantity": "3 barras",
+    "stop": "1 · Atacarejo",
+    "base": 32.97,
+    "note": "Parada de compra: 1 · Atacarejo.",
+    "optionalKey": "pave"
+  },
+  {
+    "id": "item-53",
+    "number": 53,
+    "name": "Chocolate Bis Lacta 100,8 g",
+    "category": "Sobremesa (Pavê de Bis)",
+    "quantity": "2 cx",
+    "stop": "1 · Atacarejo",
+    "base": 14.98,
+    "note": "Parada de compra: 1 · Atacarejo.",
+    "optionalKey": "pave"
+  },
+  {
+    "id": "item-54",
+    "number": 54,
+    "name": "Biscoito Maizena 300–350 g",
+    "category": "Sobremesa (Pavê de Bis)",
+    "quantity": "1 pct",
+    "stop": "1 · Atacarejo",
+    "base": 4.7,
+    "note": "Parada de compra: 1 · Atacarejo.",
+    "optionalKey": "pave"
+  },
+  {
+    "id": "item-55",
+    "number": 55,
+    "name": "Kit Despensa (Óleo 900 ml + Vinagre + Sal Ref. + Açúcar + Alho)",
+    "category": "Despensa & Limpeza",
+    "quantity": "1 kit básico",
+    "stop": "1 · Atacarejo",
+    "base": 29.97,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-56",
+    "number": 56,
+    "name": "Papel Toalha (3 rolos) + Guardanapos (4 pct c/ 50 un.)",
+    "category": "Despensa & Limpeza",
+    "quantity": "1 kit papel",
+    "stop": "1 · Atacarejo",
+    "base": 24.9,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-57",
+    "number": 57,
+    "name": "Papel Alumínio (2 rolos) + Filme PVC",
+    "category": "Despensa & Limpeza",
+    "quantity": "1 kit cozinha",
+    "stop": "1 · Atacarejo",
+    "base": 17.9,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-58",
+    "number": 58,
+    "name": "Sacos de Lixo Reforçados 100 L (2 pct) + Detergente (2) + Esponja",
+    "category": "Despensa & Limpeza",
+    "quantity": "1 kit limpeza",
+    "stop": "1 · Atacarejo",
+    "base": 38.4,
+    "note": "Parada de compra: 1 · Atacarejo."
+  },
+  {
+    "id": "item-59",
+    "number": 59,
+    "name": "Papel Higiênico Folha Dupla (Fardo 16 rolos — 5 dias / 12 pess.)",
+    "category": "Despensa & Limpeza",
+    "quantity": "1 fardo (16 un.)",
+    "stop": "1 · Atacarejo",
+    "base": 24.4,
+    "note": "Parada de compra: 1 · Atacarejo."
+  }
+];
+
+  const MEALS = [
+    { date:'30/12', day:'Quarta · chegada', title:'Hot dog', tags:['3 kg de salsicha','30 pães','Molho de tomate','Batata palha'], optional:['Purê de batata','Milho verde'], note:'Refeição prática para a chegada. Purê e milho são adicionais revisáveis.' },
+    { date:'31/12', day:'Quinta · virada', title:'Café simples + churrasco (almoço e jantar)', tags:['Pão de forma','Requeijão e margarina','Leite, café e sucos','Maminha + fraldinha','Bananinha','Picanha e ancho','Panceta e linguiças','Coração + queijo coalho','Arroz, farofa e vinagrete'], optional:['Pão de queijo'], note:'Vinagrete dimensionado para 7 pessoas. Dois turnos de churrasco.' },
+    { date:'01/01', day:'Sexta · ano novo', title:'Café simples + churrasco (almoço e jantar)', tags:['Pão de forma','Baby beef / chorizo','Picanha e ancho','Fraldinha','Tulipas de frango','Medalhão de frango','Queijo coalho','Vinagrete'], optional:['Pavê de Bis','Molhos de churrasco'], note:'Dois turnos de churrasco. Pavê e molhos dependem da votação do grupo.' },
+    { date:'02/01', day:'Sábado', title:'Café simples + strogonoff + hambúrguer', tags:['Café simples','3 kg de frango','6 cremes de leite','Arroz e batata palha','24 hambúrgueres','24 pães','32 fatias de cheddar','Salada'], optional:['2 kg de batata frita'], note:'Strogonoff sem champignon. Batata frita é adicional revisável.' },
+    { date:'03/01', day:'Domingo · saída', title:'Café reforçado até 12h/13h', tags:['Sobras de pão de forma','Requeijão','Leite e café','Sucos'], optional:['Último 1 kg de pão de queijo'], note:'Aproveitamento das sobras dos dias anteriores.' }
+  ];
+
+  const state = {
+    view:'overview', scenario:'base', category:'Todos', search:'', voteFilter:'pending',
+    optionalSelected:Object.fromEntries(OPTIONAL_BLOCKS.map(b => [b.key,true])),
+    name:'', user:null, group:null, items:[], suggestions:[], votes:[], comments:[], members:[], checks:{},
+    ownerId:null, localOwnerName:null, cloud:false, channel:null, busy:false
+  };
+
+  let toastTimer;
+  function money(value) {
+    if (value === null || value === undefined || Number.isNaN(Number(value))) return 'A cotar';
+    return Number(value).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  }
+  function safe(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+  function round(value) { return Math.round((Number(value) + Number.EPSILON) * 100) / 100; }
+  function id() { return (window.crypto?.randomUUID?.() || `id-${Date.now()}-${Math.random().toString(36).slice(2)}`); }
+  function showToast(message) {
+    const el = $('#toast'); el.textContent = message; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  function showModal(name) { $(`#${name}`).hidden = false; }
+  function closeModals() { $$('.modal-backdrop').forEach(m => m.hidden = true); }
+  function setConnection(text, online=false) {
+    const el = $('#connection-status'); el.innerHTML = `<i></i>${safe(text)}`; el.classList.toggle('online',online);
+    $('#footer-mode').textContent = state.cloud ? 'Dados sincronizados pelo Supabase' : 'Modo demonstração · dados locais';
+    $('#demo-banner').hidden = state.cloud;
+  }
+  function isOwner() { return state.cloud ? Boolean(state.user && state.group?.owner_id === state.user.id) : Boolean(state.name && state.localOwnerName === state.name); }
+  function countVotes(suggestionId) {
+    const votes = state.votes.filter(v => v.suggestion_id === suggestionId);
+    return { up:votes.filter(v => Number(v.value) > 0).length, down:votes.filter(v => Number(v.value) < 0).length,
+      mine:votes.find(v => v.user_id === state.user?.id || (!state.cloud && v.user_name === state.name))?.value || 0 };
+  }
+  function optionalFor(key) { return state.optionalSelected[key] !== false; }
+  function itemPrice(item, scenario=state.scenario) {
+    const key = scenario === 'economic' ? 'price_economic' : scenario === 'premium' ? 'price_premium' : 'price_base';
+    const legacyKey = scenario === 'economic' ? 'economic' : scenario === 'premium' ? 'premium' : 'base';
+    const value = item[key] ?? item[legacyKey];
+    if (value !== null && value !== undefined && value !== '') return Number(value);
+    const base = item.price_base ?? item.base;
+    if (base === null || base === undefined || base === '') return null;
+    // Cotação unitária recebida é do cenário Base. Os outros cenários são estimativas proporcionais ao total do relatório.
+    const factor = scenario === 'economic' ? SCENARIOS.economic.full / SCENARIOS.base.full : scenario === 'premium' ? SCENARIOS.premium.full / SCENARIOS.base.full : 1;
+    return Number(base) * factor;
+  }
+  function adaptSeedItem(item) {
+    return { ...item, is_active:true, purchased:false, price_economic:item.economic ?? null, price_base:item.base ?? null, price_premium:item.premium ?? null, optional_key:item.optionalKey || null, is_shopping_item:true };
+  }
+  function allActiveItems() { return state.items.filter(item => item.is_active !== false); }
+  function budgetParts(scenario=state.scenario) {
+    const restKey = scenario === 'economic' ? 'rest_economic' : scenario === 'premium' ? 'rest_premium' : 'rest_base';
+    const rest = Number(state.group?.[restKey] ?? (scenario === 'economic' ? 1447.60 : scenario === 'premium' ? 1997.47 : 1713.69));
+    const items = allActiveItems();
+    const core = items.filter(i => !i.optional_key && !i.optionalKey).reduce((sum,i) => sum + (itemPrice(i,scenario) || 0),0);
+    const optional = items.filter(i => i.optional_key || i.optionalKey).reduce((sum,i) => {
+      const key = i.optional_key || i.optionalKey;
+      return sum + (optionalFor(key) ? (itemPrice(i,scenario) || 0) : 0);
+    },0);
+    const total = round(rest + core + optional);
+    const selectedCount = OPTIONAL_BLOCKS.filter(b => optionalFor(b.key)).length;
+    return {rest,core,optional,total,essential:round(rest+core),perPerson:total/12,selectedCount};
+  }
+  function scenarioFull(scenario) { return SCENARIOS[scenario].full; }
+
+  function loadDemo() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (_) { saved = {}; }
+    state.items = saved.items || SEED_ITEMS.map(adaptSeedItem);
+    state.suggestions = saved.suggestions || [];
+    state.votes = saved.votes || [];
+    state.comments = saved.comments || [];
+    state.members = saved.members || [];
+    state.name = saved.name || '';
+    state.localOwnerName = saved.localOwnerName || '';
+    state.checks = saved.checks || {};
+    state.group = { id:'demo-group', name:'Réveillon na chácara', slug, rest_economic:1447.60, rest_base:1713.69, rest_premium:1997.47 };
+    state.cloud = false;
+  }
+  function saveDemo() {
+    if (state.cloud) return;
+    localStorage.setItem(STORE_KEY, JSON.stringify({items:state.items,suggestions:state.suggestions,votes:state.votes,comments:state.comments,members:state.members,name:state.name,localOwnerName:state.localOwnerName,checks:state.checks}));
+  }
+
+  async function startCloud() {
+    setConnection('Conectando...');
+    const {data:{session},error} = await client.auth.getSession();
+    if (error) throw error;
+    state.user = session?.user || null;
+    state.cloud = true;
+    if (!state.user) {
+      setConnection('Aguardando entrada');
+      showModal('name-modal');
+      return;
+    }
+    const {data:group,error:groupError} = await client.from('groups').select('*').eq('slug',slug).maybeSingle();
+    if (groupError) throw groupError;
+    if (!group) throw new Error(`Não encontrei o grupo "${slug}". Execute o arquivo supabase/schema.sql no seu projeto.`);
+    state.group = group;
+    const {data:member,error:memberError} = await client.from('group_members').select('*').eq('group_id',group.id).eq('user_id',state.user.id).maybeSingle();
+    if (memberError) throw memberError;
+    if (!member) { showModal('name-modal'); return; }
+    state.name = member.display_name;
+    await loadCloudData();
+    listenForUpdates();
+    setConnection('Sincronizado',true);
+    renderAll();
+  }
+
+  async function enterGroup(displayName) {
+    state.busy = true;
+    try {
+      if (state.cloud) {
+        if (!state.user) {
+          const {data,error} = await client.auth.signInAnonymously();
+          if (error) throw error;
+          state.user = data.user;
+        }
+        if (!state.group) {
+          const {data:group,error} = await client.from('groups').select('*').eq('slug',slug).single();
+          if (error) throw error;
+          state.group = group;
+        }
+        const {error} = await client.from('group_members').upsert({group_id:state.group.id,user_id:state.user.id,display_name:displayName,updated_at:new Date().toISOString()},{onConflict:'group_id,user_id'});
+        if (error) throw error;
+        state.name = displayName;
+        await loadCloudData();
+        listenForUpdates();
+        setConnection('Sincronizado',true);
+      } else {
+        state.name = displayName;
+        if (!state.localOwnerName) state.localOwnerName = displayName;
+        if (!state.members.some(m => m.display_name === displayName)) state.members.push({display_name:displayName});
+        saveDemo();
+      }
+      closeModals(); renderAll(); showToast(`Bem-vindo(a), ${displayName}!`);
+    } catch (error) {
+      showToast(error.message || 'Não foi possível entrar.');
+    } finally { state.busy = false; }
+  }
+
+  async function loadCloudData() {
+    const gid = state.group.id;
+    const [items,suggestions,votes,comments,members,checks] = await Promise.all([
+      client.from('items').select('*').eq('group_id',gid).order('created_at'),
+      client.from('suggestions').select('*').eq('group_id',gid).order('created_at',{ascending:false}),
+      client.from('votes').select('*').eq('group_id',gid),
+      client.from('comments').select('*').eq('group_id',gid).order('created_at'),
+      client.from('group_members').select('*').eq('group_id',gid).order('joined_at'),
+      client.from('shopping_checks').select('*').eq('group_id',gid)
+    ]);
+    for (const result of [items,suggestions,votes,comments,members,checks]) if (result.error) throw result.error;
+    state.items = items.data || []; state.suggestions = suggestions.data || []; state.votes = votes.data || [];
+    state.comments = comments.data || []; state.members = members.data || [];
+    state.checks = Object.fromEntries((checks.data || []).map(c => [c.item_id,c.checked]));
+  }
+
+  function listenForUpdates() {
+    if (!state.cloud || state.channel) return;
+    state.channel = client.channel(`group-${state.group.id}`)
+      .on('postgres_changes',{event:'*',schema:'public',table:'items',filter:`group_id=eq.${state.group.id}`},() => refreshCloud())
+      .on('postgres_changes',{event:'*',schema:'public',table:'suggestions',filter:`group_id=eq.${state.group.id}`},() => refreshCloud())
+      .on('postgres_changes',{event:'*',schema:'public',table:'votes',filter:`group_id=eq.${state.group.id}`},() => refreshCloud())
+      .on('postgres_changes',{event:'*',schema:'public',table:'comments',filter:`group_id=eq.${state.group.id}`},() => refreshCloud())
+      .on('postgres_changes',{event:'*',schema:'public',table:'shopping_checks',filter:`group_id=eq.${state.group.id}`},() => refreshCloud())
+      .on('postgres_changes',{event:'*',schema:'public',table:'group_members',filter:`group_id=eq.${state.group.id}`},() => refreshCloud())
+      .on('postgres_changes',{event:'*',schema:'public',table:'groups',filter:`id=eq.${state.group.id}`},() => refreshCloud())
+      .subscribe();
+  }
+  let refreshQueued = false;
+  async function refreshCloud() {
+    if (refreshQueued) return; refreshQueued = true;
+    setTimeout(async () => { try { await loadCloudData(); renderAll(); } catch (e) { console.error(e); } finally { refreshQueued=false; } },250);
+  }
+
+  function renderAll() {
+    renderBudget(); renderOptionalList(); renderShopping(); renderMeals(); renderVotes(); renderMetrics(); renderProfile();
+  }
+  function renderMetrics() {
+    const b = budgetParts();
+    $('#metric-total').textContent = money(b.total);
+    $('#metric-person').textContent = money(b.perPerson);
+    $('#metric-scenario-label').textContent = `${SCENARIOS[state.scenario].label} · ${b.selectedCount===5?'lista completa':b.selectedCount===0?'sem adicionais':`${b.selectedCount} adicionais`}`;
+    $('#metric-optional').textContent = money(OPTIONAL_BLOCKS.filter(o=>optionalFor(o.key)).reduce((sum,o)=>sum+o[state.scenario],0));
+    $('#pending-count').textContent = state.suggestions.filter(s=>s.status==='pending').length;
+    $('#vote-pending-small').textContent = state.suggestions.filter(s=>s.status==='pending').length;
+    $('#vote-approved-small').textContent = state.suggestions.filter(s=>s.status==='approved').length;
+    $('#member-count-small').textContent = Math.max(1,state.members.length);
+    $('#last-updated').textContent = state.cloud ? 'Atualizado em tempo real para o grupo' : 'Valores do relatório consolidado';
+  }
+  function renderOptionalList() {
+    $('#optional-list').innerHTML = OPTIONAL_BLOCKS.map(block => {
+      const selected = optionalFor(block.key);
+      return `<div class="optional-row"><button class="toggle ${selected?'on':''}" data-toggle-optional="${block.key}" aria-label="${selected?'Remover':'Incluir'} ${safe(block.name)}" aria-pressed="${selected}"></button><div class="optional-info"><b>${safe(block.name)}</b><small>${safe(block.quantity)} · ${safe(block.detail)}</small></div><span class="optional-cost">${money(block[state.scenario])}</span></div>`;
+    }).join('');
+  }
+
+  function renderBudget() {
+    const b = budgetParts();
+    $$('.scenario-card').forEach(el => el.classList.toggle('selected',el.dataset.scenario===state.scenario));
+    $('#essential-total').textContent = money(b.essential);
+    $('#selected-optional-label').textContent = `${b.selectedCount} de 5 blocos incluídos`;
+    $('#selected-optional-total').textContent = `+ ${money(b.optional)}`;
+    $('#budget-total').textContent = money(b.total);
+    $('#budget-per-person').textContent = `${money(b.perPerson)} por pessoa`;
+    $('#optional-impact-value').innerHTML = `+ ${money(b.optional/12)} <small>/ pessoa</small>`;
+    $('#optional-list').innerHTML = OPTIONAL_BLOCKS.map(block => {
+      const selected = optionalFor(block.key);
+      return `<div class="optional-row"><button class="toggle ${selected?'on':''}" data-toggle-optional="${block.key}" aria-label="${selected?'Remover':'Incluir'} ${safe(block.name)}" aria-pressed="${selected}"></button><div class="optional-info"><b>${safe(block.name)}</b><small>${safe(block.quantity)} · ${safe(block.detail)}</small></div><span class="optional-cost">${money(block[state.scenario])}</span></div>`;
+    }).join('');
+  }
+  function isChecked(item) {
+    if (item.already_acquired) return true;
+    if (state.cloud) return Boolean(state.checks[item.id]);
+    return Boolean(item.purchased || state.checks[item.id]);
+  }
+  function renderShopping() {
+    const items = allActiveItems().filter(i => i.is_shopping_item !== false);
+    const checked = items.filter(isChecked).length;
+    const pct = items.length ? Math.round(checked/items.length*100) : 0;
+    $('#shopping-summary').innerHTML = `<strong>${checked} / ${items.length}</strong><span>itens marcados como comprados</span><div class="progress-track"><span style="width:${pct}%"></span></div><span>${pct}% concluído</span>`;
+    const cats = ['Todos',...new Set(items.map(i=>i.category||'Outros'))];
+    if (!cats.includes(state.category)) state.category='Todos';
+    $('#category-filters').innerHTML = cats.map(c=>`<button class="filter-chip ${state.category===c?'active':''}" data-category="${safe(c)}">${safe(c)}</button>`).join('');
+    const query = state.search.trim().toLocaleLowerCase('pt-BR');
+    const filtered = items.filter(i => (state.category==='Todos'||i.category===state.category) && (!query || `${i.name} ${i.category} ${i.quantity} ${i.note||i.notes||''}`.toLocaleLowerCase('pt-BR').includes(query)));
+    $('#shopping-list').innerHTML = filtered.length ? filtered.map(item => {
+      const done=isChecked(item), price=itemPrice(item);
+      const optional=item.optional_key||item.optionalKey;
+      const meta=[`#${String(item.number||'').padStart(2,'0')}`,item.quantity||'Quantidade a definir',item.category,item.stop?`Parada: ${item.stop}`:null].filter(Boolean).join(' · ');
+      const priceText=item.already_acquired?'Fora do orçamento':price===null?'No saldo consolidado':money(price);
+      const itemBadge=item.already_acquired?'<span class="item-badge">já comprado</span>':optional?'<span class="item-badge">opcional</span>':'';
+      return `<article class="shopping-item ${done?'checked':''}"><button class="check-box ${done?'checked':''}" ${item.already_acquired?'disabled':''} data-check-item="${safe(item.id)}" aria-label="Marcar ${safe(item.name)}"></button><div class="item-main"><span class="item-name">${safe(item.name)} ${itemBadge}</span><span class="item-meta">${safe(meta)}${item.note||item.notes?` · ${safe(item.note||item.notes)}`:''}</span></div><div class="item-price"><b>${safe(priceText)}</b><small>${item.already_acquired?'comprado antes da viagem':price===null?'sem preço individual':(state.scenario==='base'?'cotação-base':'estimativa do cenário')}</small></div></article>`;
+    }).join('') : `<div class="empty-state">Nenhum produto encontrado com esse filtro.</div>`;
+  }
+  function renderMeals() {
+    $('#meal-preview').innerHTML = MEALS.slice(0,3).map(m=>`<div class="meal-preview-row"><div class="meal-date">${m.date}</div><div><b>${safe(m.title)}</b><small>${safe(m.day)}</small></div></div>`).join('');
+    $('#meal-timeline').innerHTML = MEALS.map(m=>`<article class="meal-day"><div class="meal-day-date"><strong>${m.date}</strong><span>${safe(m.day)}</span></div><div class="meal-day-content"><h3>${safe(m.title)}</h3><div class="meal-tags">${m.tags.map(t=>`<span class="meal-tag">${safe(t)}</span>`).join('')}${m.optional.map(t=>`<span class="meal-tag optional">🟡 ${safe(t)}</span>`).join('')}</div><p>${safe(m.note)}</p></div></article>`).join('');
+  }
+  function renderVotes() {
+    const suggestions=state.suggestions;
+    const pending=suggestions.filter(s=>s.status==='pending').length;
+    const approved=suggestions.filter(s=>s.status==='approved').length;
+    const rejected=suggestions.filter(s=>s.status==='rejected').length;
+    $('#vote-summary-grid').innerHTML = `<div class="vote-summary-card"><span>Em votação</span><b>${pending}</b></div><div class="vote-summary-card"><span>Aprovadas</span><b>${approved}</b></div><div class="vote-summary-card"><span>Participantes</span><b>${Math.max(1,state.members.length)}</b></div>`;
+    $$('.vote-tab').forEach(el=>el.classList.toggle('active',el.dataset.voteFilter===state.voteFilter));
+    const shown=suggestions.filter(s=>state.voteFilter==='all'||s.status===state.voteFilter);
+    $('#suggestions-list').innerHTML=shown.length?shown.map(s=>{
+      const tally=countVotes(s.id); const status=s.status||'pending';
+      const kindLabel={add:'Adicionar item',remove:'Remover item',edit:'Alterar item'}[s.kind]||'Sugestão';
+      const member=state.members.find(m=>m.user_id===s.created_by)?.display_name || s.created_name || 'Participante';
+      const date=s.created_at?new Date(s.created_at).toLocaleDateString('pt-BR'):'agora';
+      const cs=state.comments.filter(c=>c.suggestion_id===s.id);
+      const details=s.details||'';
+      const target=s.target_name||state.items.find(i=>i.id===s.item_id)?.name;
+      return `<article class="suggestion-card" data-suggestion-card="${safe(s.id)}"><div class="suggestion-head"><div><span class="suggestion-type">${kindLabel}${target?` · ${safe(target)}`:''}</span><h3>${safe(s.title)}</h3></div><span class="status-pill status-${status}">${status==='pending'?'Em votação':status==='approved'?'Aprovada':'Não aprovada'}</span></div><p>${safe(details||'Sem justificativa adicional.')}</p><div class="suggestion-meta">Por ${safe(member)} · ${date}${s.quantity?` · ${safe(s.quantity)}`:''}${s.proposed_price!==null&&s.proposed_price!==undefined?` · impacto estimado ${money(s.proposed_price)}`:''}</div><div class="suggestion-footer"><div class="vote-buttons">${status==='pending'?`<button class="vote-button ${tally.mine>0?'active':''}" data-vote="1" data-suggestion="${safe(s.id)}">👍 Apoio</button><button class="vote-button negative ${tally.mine<0?'active':''}" data-vote="-1" data-suggestion="${safe(s.id)}">👎 Contra</button>`:''}<span class="vote-count">${tally.up} a favor · ${tally.down} contra</span></div>${isOwner()&&status==='pending'?`<div class="owner-actions"><button class="approve-button" data-decide="approved" data-suggestion="${safe(s.id)}">Aprovar</button><button class="reject-button" data-decide="rejected" data-suggestion="${safe(s.id)}">Recusar</button></div>`:''}</div><details class="discussion"><summary>Comentários (${cs.length})</summary><div class="discussion-body">${cs.map(c=>`<p><b>${safe(c.display_name||'Participante')}:</b> ${safe(c.body)}</p>`).join('')}<form class="comment-form" data-comment-form="${safe(s.id)}"><input name="comment" maxlength="300" required placeholder="Comentar nesta proposta..."><button type="submit">Enviar</button></form></div></details></article>`;
+    }).join(''):`<div class="no-suggestions">${state.voteFilter==='pending'?'Ainda não há propostas em votação. Seja o primeiro a sugerir uma ideia!':'Não há propostas nesta categoria.'}</div>`;
+    $('#pending-count').textContent=pending;
+    $('#target-item').innerHTML=allActiveItems().map(i=>`<option value="${safe(i.id)}">${safe(i.name)}</option>`).join('');
+  }
+  function renderProfile() {
+    $('#avatar-initial').textContent=(state.name||'V').trim().charAt(0).toUpperCase();
+    $('#profile-name-heading').textContent=state.name||'Participante';
+    $('#profile-role').textContent=isOwner()?'Organizador do planejamento.':'Participante do grupo.';
+    const admin=$('#admin-tools'); admin.hidden=false;
+    if(isOwner()) admin.innerHTML='<div class="admin-divider"></div><b>Organização</b><p>Você é o organizador deste quadro e pode aprovar ou recusar propostas.</p>';
+    else if(state.cloud&&!state.group?.owner_id) admin.innerHTML='<div class="admin-divider"></div><b>Organização ainda sem responsável</b><p>Quem assumir primeiro poderá aprovar ou recusar propostas. Faça isso antes de compartilhar o link.</p><button class="button button-dark full-button" id="claim-owner-button" style="margin-top:10px">Assumir organização</button>';
+    else admin.hidden=true;
+    $('#signout-button').textContent=state.cloud?'Sair deste dispositivo':'Trocar participante';
+  }
+
+  async function toggleChecked(itemId) {
+    const item=state.items.find(i=>i.id===itemId); if(!item||item.already_acquired)return;
+    const next=!isChecked(item);
+    try {
+      if(state.cloud){
+        const {error}=await client.from('shopping_checks').upsert({group_id:state.group.id,item_id:itemId,checked:next,checked_by:state.user.id,updated_at:new Date().toISOString()},{onConflict:'group_id,item_id'});
+        if(error)throw error; state.checks[itemId]=next;
+      }else{state.checks[itemId]=next;item.purchased=next;saveDemo();}
+      renderShopping(); showToast(next?'Item marcado como comprado.':'Item voltou para a lista.');
+    }catch(e){showToast(e.message||'Não foi possível atualizar.');}
+  }
+  async function submitSuggestion(form) {
+    const kind=$('#suggestion-kind').value;
+    const targetId=$('#target-item').value;
+    const target=state.items.find(i=>i.id===targetId);
+    const title=$('#suggestion-title').value.trim();
+    const details=$('#suggestion-details').value.trim();
+    const quantity=$('#suggestion-quantity').value.trim();
+    const category=$('#suggestion-category').value;
+    const priceRaw=$('#suggestion-price').value;
+    const proposedPrice=priceRaw===''?null:Number(priceRaw);
+    if(!title){showToast('Dê um título à proposta.');return;}
+    if(kind!=='add'&&!target){showToast('Escolha o item que deseja alterar.');return;}
+    const suggestion={id:id(),group_id:state.group?.id,kind,item_id:kind==='add'?null:targetId,target_name:kind==='add'?null:target?.name,title,details,quantity,category,proposed_price:Number.isFinite(proposedPrice)?proposedPrice:null,status:'pending',created_name:state.name,created_by:state.user?.id||null,created_at:new Date().toISOString()};
+    try{
+      if(state.cloud){const {error}=await client.from('suggestions').insert(suggestion);if(error)throw error;await loadCloudData();}
+      else{state.suggestions.unshift(suggestion);saveDemo();}
+      closeModals();form.reset();$('#target-item-field').hidden=true;state.view='votes';state.voteFilter='pending';renderAll();switchView('votes');showToast('Proposta publicada para votação!');
+    }catch(e){showToast(e.message||'Não foi possível enviar a proposta.');}
+  }
+  async function castVote(suggestionId,value){
+    const existing=state.votes.find(v=>v.suggestion_id===suggestionId&&(state.cloud?v.user_id===state.user.id:v.user_name===state.name));
+    try{
+      if(state.cloud){
+        const {error}=await client.from('votes').upsert({group_id:state.group.id,suggestion_id:suggestionId,user_id:state.user.id,value},{onConflict:'suggestion_id,user_id'});
+        if(error)throw error; await loadCloudData();
+      }else{
+        if(existing)existing.value=value;
+        else state.votes.push({id:id(),suggestion_id:suggestionId,user_name:state.name,value});
+        saveDemo();
+      }
+      renderVotes();renderMetrics();showToast(value>0?'Voto de apoio registrado.':'Voto contra registrado.');
+    }catch(e){showToast(e.message||'Não foi possível votar.');}
+  }
+  async function decideSuggestion(suggestionId,status){
+    if(!isOwner())return;
+    const suggestion=state.suggestions.find(s=>s.id===suggestionId);if(!suggestion)return;
+    try{
+      if(state.cloud){
+        if(status==='approved')await applyApprovedCloud(suggestion);
+        const {error}=await client.from('suggestions').update({status,decided_by:state.user.id,decided_at:new Date().toISOString()}).eq('id',suggestionId);
+        if(error)throw error;await loadCloudData();
+      }else{
+        if(status==='approved')applyApprovedLocal(suggestion);
+        suggestion.status=status;saveDemo();
+      }
+      state.voteFilter=status;renderAll();showToast(status==='approved'?'Proposta aprovada e lista atualizada.':'Proposta recusada.');
+    }catch(e){showToast(e.message||'Não foi possível concluir a decisão.');}
+  }
+  async function applyApprovedCloud(s){
+    if(s.kind==='add'){
+      const newItem={id:`proposal-${s.id}`,group_id:state.group.id,name:s.title,category:s.category||'Outro',quantity:s.quantity||'A definir',price_economic:s.proposed_price,price_base:s.proposed_price,price_premium:s.proposed_price,optional_key:null,is_active:true,is_shopping_item:true,note:s.details||'Item adicionado por sugestão do grupo.'};
+      const {error}=await client.from('items').insert(newItem);if(error)throw error;
+    }else if(s.kind==='remove'){
+      const {error}=await client.from('items').update({is_active:false}).eq('id',s.item_id).eq('group_id',state.group.id);if(error)throw error;
+    }else if(s.kind==='edit'){
+      const changes={name:s.title};if(s.quantity)changes.quantity=s.quantity;if(s.proposed_price!==null&&s.proposed_price!==undefined){changes.price_economic=s.proposed_price;changes.price_base=s.proposed_price;changes.price_premium=s.proposed_price;}
+      const {error}=await client.from('items').update(changes).eq('id',s.item_id).eq('group_id',state.group.id);if(error)throw error;
+    }
+  }
+  function applyApprovedLocal(s){
+    if(s.kind==='add')state.items.push({id:`proposal-${s.id}`,name:s.title,category:s.category||'Outro',quantity:s.quantity||'A definir',price_economic:s.proposed_price,price_base:s.proposed_price,price_premium:s.proposed_price,is_active:true,is_shopping_item:true,note:s.details||'Item adicionado por sugestão do grupo.'});
+    else if(s.kind==='remove'){const item=state.items.find(i=>i.id===s.item_id);if(item)item.is_active=false;}
+    else if(s.kind==='edit'){const item=state.items.find(i=>i.id===s.item_id);if(item){item.name=s.title;if(s.quantity)item.quantity=s.quantity;if(s.proposed_price!==null&&s.proposed_price!==undefined){item.price_economic=item.price_base=item.price_premium=s.proposed_price;}}}
+  }
+  async function addComment(suggestionId,textValue){
+    const body=textValue.trim();if(!body)return;
+    try{
+      if(state.cloud){const {error}=await client.from('comments').insert({id:id(),group_id:state.group.id,suggestion_id:suggestionId,user_id:state.user.id,display_name:state.name,body});if(error)throw error;await loadCloudData();}
+      else{state.comments.push({id:id(),suggestion_id:suggestionId,display_name:state.name,body});saveDemo();}
+      renderVotes();showToast('Comentário enviado.');
+    }catch(e){showToast(e.message||'Não foi possível comentar.');}
+  }
+  async function claimOwner(){
+    try{
+      if(state.cloud){const {data,error}=await client.rpc('claim_group_owner',{p_slug:slug});if(error)throw error;if(!data)throw new Error('A organização já foi assumida por outra pessoa.');await refreshGroup();}
+      else{state.localOwnerName=state.name;saveDemo();}
+      renderAll();showToast('Você agora é o organizador do grupo.');
+    }catch(e){showToast(e.message||'Não foi possível assumir a organização.');}
+  }
+  async function refreshGroup(){const {data,error}=await client.from('groups').select('*').eq('slug',slug).single();if(error)throw error;state.group=data;}
+
+  function switchView(view){
+    state.view=view;
+    $$('.view-panel').forEach(el=>el.classList.toggle('active',el.id===`view-${view}`));
+    $$('.nav-link').forEach(el=>el.classList.toggle('active',el.dataset.view===view));
+    $('.main-nav').classList.remove('open');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function openSuggestion(kind='add'){
+    $('#suggestion-kind').value=kind;
+    $('#target-item-field').hidden=kind==='add';
+    $('#suggestion-title').placeholder=kind==='remove'?'Confirme o item que deseja remover':kind==='edit'?'Nome ou descrição atualizada':'Ex.: incluir pão francês no café';
+    if(kind!=='add')$('#suggestion-title').value=$('#target-item').selectedOptions[0]?.textContent||'';
+    showModal('suggestion-modal');
+  }
+
+  // Eventos
+  $$('.nav-link').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.view)));
+  $$('[data-go]').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.go)));
+  $('#scenario-grid').addEventListener('click',e=>{const btn=e.target.closest('[data-scenario]');if(!btn)return;state.scenario=btn.dataset.scenario;renderBudget();renderOptionalList();renderMetrics();renderShopping();});
+  $('#optional-list').addEventListener('click',e=>{const btn=e.target.closest('[data-toggle-optional]');if(!btn)return;const key=btn.dataset.toggleOptional;state.optionalSelected[key]=!optionalFor(key);renderBudget();renderOptionalList();renderMetrics();});
+  $('#item-search').addEventListener('input',e=>{state.search=e.target.value;renderShopping();});
+  $('#category-filters').addEventListener('click',e=>{const btn=e.target.closest('[data-category]');if(!btn)return;state.category=btn.dataset.category;renderShopping();});
+  $('#shopping-list').addEventListener('click',e=>{const btn=e.target.closest('[data-check-item]');if(btn)toggleChecked(btn.dataset.checkItem);});
+  $('#suggestions-list').addEventListener('click',e=>{
+    const vote=e.target.closest('[data-vote]');if(vote){castVote(vote.dataset.suggestion,Number(vote.dataset.vote));return;}
+    const decide=e.target.closest('[data-decide]');if(decide){decideSuggestion(decide.dataset.suggestion,decide.dataset.decide);return;}
+  });
+  $('#suggestions-list').addEventListener('submit',e=>{const form=e.target.closest('[data-comment-form]');if(!form)return;e.preventDefault();const input=$('input[name="comment"]',form);addComment(form.dataset.commentForm,input.value);input.value='';});
+  $('#suggestion-kind').addEventListener('change',e=>{const add=e.target.value==='add';$('#target-item-field').hidden=add;if(!add){const target=$('#target-item').selectedOptions[0]?.textContent||'';if(!$('#suggestion-title').value)$('#suggestion-title').value=target;}});
+  $('#suggestion-form').addEventListener('submit',e=>{e.preventDefault();submitSuggestion(e.currentTarget);});
+  $('#new-suggestion-button').addEventListener('click',()=>openSuggestion('add'));
+  $('#new-suggestion-from-list').addEventListener('click',()=>openSuggestion('add'));
+  $('#vote-tabs').addEventListener('click',e=>{const btn=e.target.closest('[data-vote-filter]');if(!btn)return;state.voteFilter=btn.dataset.voteFilter;renderVotes();});
+  $('#share-button').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);showToast('Link copiado. Envie para o grupo!');}catch(_){showToast(location.href);}});
+  $('#profile-button').addEventListener('click',()=>showModal('profile-modal'));
+  $('#profile-modal').addEventListener('click',e=>{if(e.target.id==='claim-owner-button')claimOwner();});
+  $('#change-name-button').addEventListener('click',()=>{closeModals();$('#display-name').value=state.name;showModal('name-modal');});
+  $('#signout-button').addEventListener('click',async()=>{
+    closeModals();
+    if(state.cloud){await client.auth.signOut();state.user=null;state.name='';state.channel?.unsubscribe();state.channel=null;showModal('name-modal');}
+    else{state.name='';saveDemo();showModal('name-modal');}
+  });
+  $('#name-form').addEventListener('submit',e=>{e.preventDefault();const name=$('#display-name').value.trim();if(name)enterGroup(name);});
+  $('#mobile-menu').addEventListener('click',()=>$('.main-nav').classList.toggle('open'));
+  $$('[data-close-modal]').forEach(el=>el.addEventListener('click',closeModals));
+  $$('.modal-backdrop').forEach(el=>el.addEventListener('click',e=>{if(e.target===el&&el.id!=='name-modal')closeModals();}));
+
+  async function boot(){
+    $$('.view-panel').forEach(el=>el.classList.remove('active'));
+    $('#view-overview').classList.add('active');
+    if(cloudEnabled){
+      state.cloud=true;
+      try{await startCloud();}
+      catch(error){console.error(error);setConnection('Falha na conexão');$('#demo-banner').hidden=false;$('#demo-banner').querySelector('strong').textContent='Não foi possível conectar ao Supabase';$('#demo-banner').querySelector('span').textContent=error.message+' · Confira o README e o schema SQL.';loadDemo();renderAll();showModal('name-modal');}
+    }else{
+      loadDemo();setConnection('Modo demonstração');renderAll();
+      if(!state.name)showModal('name-modal');
+    }
+    $$('.scenario-card').forEach(el=>el.classList.toggle('selected',el.dataset.scenario===state.scenario));
+  }
+
+  window.addEventListener('error',e=>console.error('App error:',e.message));
+  boot();
+})();
