@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261217-6">
+  <link rel="stylesheet" href="styles.css?v=20261217-7">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=20261217-5"></script>
+  <script defer src="app.js?v=20261217-6"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -26,6 +26,7 @@
     <nav class="main-nav" aria-label="Navegação principal">
       <button class="nav-link active" data-view="overview">Visão geral</button>
       <button class="nav-link" data-view="shopping">Lista de compras</button>
+      <button class="nav-link" data-view="expenses">Gastos</button>
       <button class="nav-link" data-view="meals">Refeições</button>
       <button class="nav-link" data-view="votes">Sugestões & votos <span id="pending-count" class="nav-count">0</span></button>
     </nav>
@@ -182,6 +183,20 @@
       <div class="source-note"><b>Nota sobre os preços:</b> o relatório original informa 59 itens, mas o arquivo enviado não contém a tabela completa de produtos e preços. Esta página carrega os itens e valores que aparecem detalhados no documento; os demais permanecem no saldo consolidado do orçamento e podem ser detalhados pelo grupo.</div>
     </section>
 
+
+    <section class="view-panel" id="view-expenses">
+      <div class="section-heading page-heading">
+        <div><span class="section-kicker">CONTROLE FINANCEIRO COMPARTILHADO</span><h2>Gastos da viagem</h2><p>Registre as compras já feitas e acompanhe os valores separados entre despesas comuns e bebidas alcoólicas.</p></div>
+        <button class="button button-dark" id="add-expense-button">＋ Lançar gasto</button>
+      </div>
+      <div class="expense-summary-grid" id="expense-summary"></div>
+      <p class="expense-rate-note">O custo comum é dividido pelas 12 pessoas do grupo. Os gastos com bebidas alcoólicas ficam em uma categoria separada e não entram automaticamente nesse rateio.</p>
+      <div class="panel expense-history-panel">
+        <div class="panel-heading"><div><span class="section-kicker">HISTÓRICO</span><h3>Compras registradas</h3></div></div>
+        <div class="expense-list" id="expense-list"></div>
+      </div>
+    </section>
+
     <section class="view-panel" id="view-meals">
       <div class="section-heading page-heading">
         <div><span class="section-kicker">30 DE DEZEMBRO A 03 DE JANEIRO</span><h2>Programação das refeições</h2><p>Cardápio previsto para as 12 pessoas. Ajustem pela área de sugestões.</p></div>
@@ -268,6 +283,24 @@
         <div class="form-field"><label class="field-label" for="suggestion-price">Impacto estimado (R$)</label><input id="suggestion-price" type="number" min="0" step="0.01" placeholder="Opcional"></div>
         <div class="form-field form-hint"><span>💡</span><small>Informe o valor total estimado do item, não o preço por unidade.</small></div>
         <div class="form-field full"><button class="button button-dark full-button" type="submit">Publicar para votação →</button></div>
+      </form>
+    </div>
+  </div>
+
+
+  <div class="modal-backdrop" id="expense-modal" hidden>
+    <div class="modal">
+      <button class="modal-close" data-close-modal aria-label="Fechar">×</button>
+      <span class="section-kicker">NOVO LANÇAMENTO</span>
+      <h2>Registrar um gasto</h2>
+      <p>Informe o que foi comprado, quanto custou e a categoria que deve receber esse valor.</p>
+      <form id="expense-form" class="form-grid">
+        <div class="form-field full"><label class="field-label" for="expense-description">Descrição da compra</label><input id="expense-description" maxlength="100" required placeholder="Ex.: Absolut, energéticos e gelo"></div>
+        <div class="form-field"><label class="field-label" for="expense-amount">Valor total (R$)</label><input id="expense-amount" type="number" min="0.01" step="0.01" required placeholder="0,00"></div>
+        <div class="form-field"><label class="field-label" for="expense-type">Tipo de custo</label><select id="expense-type" required><option value="common">Custo comum</option><option value="alcohol">Bebidas alcoólicas</option></select></div>
+        <div class="form-field"><label class="field-label" for="expense-date">Data da compra</label><input id="expense-date" type="date" required></div>
+        <div class="form-field"><label class="field-label" for="expense-paid-by">Quem pagou?</label><input id="expense-paid-by" maxlength="60" required placeholder="Nome de quem pagou"></div>
+        <div class="form-field full"><button class="button button-dark full-button" type="submit">Salvar lançamento →</button></div>
       </form>
     </div>
   </div>
