@@ -17,7 +17,7 @@
     { key: 'paes-queijo', name: 'Pães de queijo', quantity: '4 pacotes de 1 kg', detail: '1 kg por manhã nos quatro dias', economic: 71.60, base: 91.60, premium: 111.60 },
     { key: 'pave', name: 'Sobremesa · Pavê de Bis', quantity: '1 receita para o grupo', detail: '3 leites condensados, 4 cremes de leite, 3 chocolates meio amargos, 2 Bis e Maizena', economic: 78.72, base: 86.88, premium: 96.41 },
     { key: 'molhos', name: 'Molhos de churrasco', quantity: 'kit de molhos', detail: 'Alho, pimenta/tasty, chimichurri + azeite 500 ml e barbecue', economic: 61.84, base: 70.86, premium: 87.90 },
-    { key: 'batatas', name: 'Batatas · purê + fritas', quantity: '1,5 kg + 2 kg', detail: 'Batata inglesa para o purê do hot dog e pré-frita para o hambúrguer', economic: 28.35, base: 35.25, premium: 39.65 },
+    { key: 'batatas', name: 'Batatas para purê do hot dog', quantity: '1,5 kg', detail: 'Batata inglesa para o purê do hot dog', economic: 9.02, base: 10.35, premium: 12.06 },
     { key: 'milho', name: 'Milho verde · hot dog', quantity: '2 latas/sachês de 170 g', detail: 'Adicional opcional para o hot dog', economic: 4.58, base: 5.58, premium: 6.98 }
   ];
 
@@ -474,8 +474,7 @@
     "quantity": "1 pct (2,0 kg)",
     "stop": "1 · Atacarejo",
     "base": 24.9,
-    "note": "Parada de compra: 1 · Atacarejo.",
-    "optionalKey": "batatas"
+    "note": "Parada de compra: 1 · Atacarejo."
   },
   {
     "id": "item-46",
@@ -629,7 +628,7 @@
     { date:'30/12', day:'Quarta · chegada', title:'Hot dog', tags:['3 kg de salsicha','30 pães','Molho de tomate','Batata palha'], optional:['Purê de batata','Milho verde'], note:'Refeição prática para a chegada. Purê e milho são adicionais revisáveis.' },
     { date:'31/12', day:'Quinta · virada', title:'Café simples + churrasco (almoço e jantar)', tags:['Pão de forma','Requeijão e margarina','Leite, café e sucos','Maminha + fraldinha','Bananinha','Picanha e ancho','Panceta e linguiças','Coração + queijo coalho','Arroz, farofa e vinagrete'], optional:['Pão de queijo'], note:'Vinagrete dimensionado para 7 pessoas. Dois turnos de churrasco.' },
     { date:'01/01', day:'Sexta · ano novo', title:'Café simples + churrasco (almoço e jantar)', tags:['Pão de forma','Baby beef / chorizo','Picanha e ancho','Fraldinha','Tulipas de frango','Medalhão de frango','Queijo coalho','Vinagrete'], optional:['Pavê de Bis','Molhos de churrasco'], note:'Dois turnos de churrasco. Pavê e molhos dependem da votação do grupo.' },
-    { date:'02/01', day:'Sábado', title:'Café simples + strogonoff + hambúrguer', tags:['Café simples','3 kg de frango','6 cremes de leite','Arroz e batata palha','24 hambúrgueres','24 pães','32 fatias de cheddar','Salada'], optional:['2 kg de batata frita'], note:'Strogonoff sem champignon. Batata frita é adicional revisável.' },
+    { date:'02/01', day:'Sábado', title:'Café simples + strogonoff + hambúrguer', tags:['Café simples','3 kg de frango','6 cremes de leite','Arroz e batata palha','24 hambúrgueres','24 pães','32 fatias de cheddar','Salada'], optional:[], note:'Strogonoff sem champignon.' },
     { date:'03/01', day:'Domingo · saída', title:'Café reforçado até 12h/13h', tags:['Sobras de pão de forma','Requeijão','Leite e café','Sucos'], optional:['Último 1 kg de pão de queijo'], note:'Aproveitamento das sobras dos dias anteriores.' }
   ];
 
@@ -659,7 +658,6 @@
   function setConnection(text, online=false) {
     const el = $('#connection-status'); el.innerHTML = `<i></i>${safe(text)}`; el.classList.toggle('online',online);
     $('#footer-mode').textContent = state.cloud ? 'Dados sincronizados pelo Supabase' : 'Modo demonstração · dados locais';
-    $('#demo-banner').hidden = state.cloud;
   }
   function isOwner() { return state.cloud ? Boolean(state.user && state.group?.owner_id === state.user.id) : Boolean(state.name && state.localOwnerName === state.name); }
   function countVotes(suggestionId) {
@@ -1049,7 +1047,7 @@
     if(cloudEnabled){
       state.cloud=true;
       try{await startCloud();}
-      catch(error){console.error(error);setConnection('Falha na conexão');$('#demo-banner').hidden=false;$('#demo-banner').querySelector('strong').textContent='Não foi possível conectar ao Supabase';$('#demo-banner').querySelector('span').textContent=error.message+' · Confira o README e o schema SQL.';loadDemo();renderAll();showModal('name-modal');}
+      catch(error){console.error('Falha ao conectar ao Supabase:',error);state.cloud=false;loadDemo();setConnection('Falha na conexão');renderAll();showModal('name-modal');}
     }else{
       loadDemo();setConnection('Modo demonstração');renderAll();
       if(!state.name)showModal('name-modal');
