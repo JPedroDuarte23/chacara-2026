@@ -68,3 +68,116 @@ body { font-size: 18px; line-height: 1.6; color: #17231e; }
   body { font-size: 18px; }
   .hero-copy > p, .page-heading p { font-size: 16px; }
 }
+
+
+/* Typography pass: make dense informational text comfortably readable. */
+body { font-size: 19px; line-height: 1.65; }
+body :where(small, .brand small, .nav-link, .connection-pill, .button,
+.eyebrow, .section-kicker, .last-updated, .hero-meta, .metric-top,
+.metric-foot, .scenario-name, .scenario-card small, .scenario-desc,
+.budget-line, .budget-line small, .budget-total, .budget-total small,
+.budget-footnote, .panel-intro, .optional-info b, .optional-info small,
+.optional-cost, .optional-impact, .composition-label, .composition-item small,
+.meat-bottom, .meal-preview-row b, .meal-preview-row small, .vote-mini-stats span,
+.footer, .page-heading p, .shopping-summary span, .filter-chip, .item-name,
+.item-meta, .item-price b, .item-price small, .item-badge, .empty-state,
+.source-note, .meal-day-date span, .meal-day-content p, .meal-tag,
+.logistics-card b, .logistics-card p, .vote-summary-card span, .vote-tab,
+.suggestion-type, .suggestion-card p, .suggestion-meta, .status-pill,
+.vote-button, .vote-count, .owner-actions button, .modal > p, .field-label,
+.modal input, .modal select, .modal textarea, .form-hint, .form-hint small,
+.stock-highlight small, .stock-grid b, .stock-grid p, .report-detail summary b,
+.report-detail summary small, .premise-grid b, .premise-grid p,
+.savings-list span, .savings-list b, .savings-total span, .savings-total small,
+.discussion summary, .discussion-body p, .comment-form input,
+.comment-form button, .admin-tools .button) {
+  font-size: 16px !important;
+  line-height: 1.55;
+}
+body :where(.nav-link, .button, .filter-chip, .vote-tab, .vote-button,
+.owner-actions button) { font-size: 16px !important; }
+body :where(.item-name, .optional-info b, .meal-preview-row b,
+.logistics-card b, .stock-grid b, .report-detail summary b) {
+  font-size: 17px !important;
+}
+body :where(.panel-intro, .page-heading p, .suggestion-card p,
+.meal-day-content p, .source-note, .stock-grid p, .premise-grid p) {
+  font-size: 17px !important;
+}
+body :where(.section-heading h2, .panel-heading h3, .page-heading h1) {
+  line-height: 1.25;
+}
+
+/* Real dark theme, activated with data-theme="dark" on the document root. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #edf3ee;
+  --muted: #b8c5bb;
+  --soft: #202b25;
+  --paper: #121a16;
+  --green: #a8c99e;
+  --green-2: #8dbb9c;
+  --line: #35443a;
+  --shadow: 0 18px 48px rgba(0,0,0,.28);
+}
+:root[data-theme="dark"] body { background: #121a16; color: #edf3ee; }
+:root[data-theme="dark"] .topbar { background: rgba(18,26,22,.94); border-color:#35443a; }
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .metric-card,
+:root[data-theme="dark"] .shopping-item,
+:root[data-theme="dark"] .meal-day,
+:root[data-theme="dark"] .vote-summary-card,
+:root[data-theme="dark"] .suggestion-card,
+:root[data-theme="dark"] .report-detail,
+:root[data-theme="dark"] .modal,
+:root[data-theme="dark"] .button-outline { background:#1d2922; color:#edf3ee; border-color:#3b4b40; }
+:root[data-theme="dark"] .metric-main,
+:root[data-theme="dark"] .button-dark { background:#315b43; color:#fff; border-color:#315b43; }
+:root[data-theme="dark"] .metric-main .metric-top,
+:root[data-theme="dark"] .metric-main .metric-foot { color:#e2eee4; }
+:root[data-theme="dark"] :where(p, small, .brand small, .connection-pill,
+.last-updated, .hero-copy>p, .hero-meta, .metric-top, .metric-foot,
+.scenario-name, .scenario-desc, .budget-line small, .budget-total small,
+.budget-footnote, .panel-intro, .optional-info small, .optional-impact,
+.composition-item small, .meat-bottom, .meal-preview-row small, .footer,
+.page-heading p, .shopping-summary span, .item-meta, .item-price small,
+.empty-state, .source-note, .meal-day-date span, .meal-day-content p,
+.logistics-card p, .vote-summary-card span, .suggestion-card p,
+.suggestion-meta, .vote-count, .modal>p, .form-hint, .stock-highlight small,
+.stock-grid p, .report-detail summary small, .premise-grid p,
+.savings-list span, .savings-total span, .savings-total small,
+.discussion summary, .discussion-body p) { color:#c0cec3 !important; }
+:root[data-theme="dark"] :where(h1,h2,h3,h4,b,strong,label,.item-name,
+.optional-info b,.composition-label,.report-detail summary b,
+.premise-grid b,.stock-grid b) { color:#f0f5f1; }
+:root[data-theme="dark"] .hero-art { background:linear-gradient(135deg,#354638,#294538 55%,#233b34); }
+:root[data-theme="dark"] .hero-note,
+:root[data-theme="dark"] .stock-grid>div,
+:root[data-theme="dark"] .scenario-card,
+:root[data-theme="dark"] .budget-total,
+:root[data-theme="dark"] .shopping-summary,
+:root[data-theme="dark"] .source-note,
+:root[data-theme="dark"] .savings-total { background:#26372c; border-color:#405444; color:#edf3ee; }
+:root[data-theme="dark"] .scenario-card.selected,
+:root[data-theme="dark"] .filter-chip.active,
+:root[data-theme="dark"] .vote-button.active { background:#354d3a; border-color:#77966f; color:#f0f5f1; }
+:root[data-theme="dark"] .search-field,
+:root[data-theme="dark"] .search-field input,
+:root[data-theme="dark"] .modal input,
+:root[data-theme="dark"] .modal select,
+:root[data-theme="dark"] .modal textarea,
+:root[data-theme="dark"] .comment-form input { background:#17221b; color:#edf3ee; border-color:#46564a; }
+:root[data-theme="dark"] .button-outline,
+:root[data-theme="dark"] .filter-chip,
+:root[data-theme="dark"] .vote-button { background:#26372c; color:#e5eee7; border-color:#46564a; }
+:root[data-theme="dark"] .nav-link { color:#c4d1c7; }
+:root[data-theme="dark"] .nav-link:hover,
+:root[data-theme="dark"] .nav-link.active { background:#2c4032; color:#f0f5f1; }
+:root[data-theme="dark"] .shopping-item.checked { background:#202b24; }
+:root[data-theme="dark"] .modal-backdrop { background:rgba(0,0,0,.72); }
+:root[data-theme="dark"] .report-detail summary,
+:root[data-theme="dark"] .report-detail-body { color:#edf3ee; }
+:root[data-theme="dark"] .hero-note { background:rgba(29,41,34,.9); border-color:#526557; }
+:root[data-theme="dark"] .footer { border-color:#35443a; }
+:root[data-theme="dark"] .text-button { color:#b9d5a9; }
+:root[data-theme="dark"] .button-dark:hover { background:#426e52; }
