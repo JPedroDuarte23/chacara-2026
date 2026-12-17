@@ -7,3 +7,54 @@
 
 /* Compact header layout: hero intentionally removed. */
 .shell { padding-top: 28px; }
+
+
+/* Typography accessibility pass — WCAG 2.2: readable defaults and scalable text. */
+html { font-size: 18px; }
+body { font-size: 18px; line-height: 1.6; }
+:where(p, li) { line-height: 1.65; }
+:where(input, select, textarea, button) { font: inherit; }
+:where(button, a, input, select, textarea, summary, [role="button"]) { touch-action: manipulation; }
+:where(.eyebrow, .section-kicker) { font-size: 12px !important; line-height: 1.5; }
+:where(.brand small, .connection-pill, .nav-count, .button-small, .hero-meta, .last-updated,
+.metric-top, .metric-foot, .scenario-name, .scenario-card small, .scenario-desc,
+.budget-line small, .budget-line b, .budget-line strong, .budget-total > span,
+.budget-total > small, .budget-footnote, .panel-intro, .optional-info b,
+.optional-info small, .optional-cost, .optional-impact, .optional-impact small,
+.composition-label, .composition-item small, .meat-bottom, .text-button,
+.meal-preview-row b, .meal-preview-row small, .vote-mini-stats span,
+.footer, .page-heading p, .shopping-summary span, .filter-chip, .item-name,
+.item-meta, .item-price b, .item-price small, .item-badge, .empty-state,
+.source-note, .meal-day-date span, .meal-day-content p, .meal-tag,
+.logistics-card b, .logistics-card p, .vote-summary-card span, .vote-tab,
+.suggestion-type, .suggestion-card p, .suggestion-meta, .status-pill,
+.vote-button, .vote-count, .owner-actions button, .modal > p, .field-label,
+.form-hint small, .admin-tools b, .admin-tools p, .toast,
+.stock-highlight small, .stock-grid b, .stock-grid p, .report-detail summary b,
+.report-detail summary small, .premise-grid b, .premise-grid p,
+.savings-list span, .savings-list b, .savings-total span, .savings-total small,
+.discussion summary, .discussion-body p, .comment-form input,
+.comment-form button, .admin-tools .button) {
+  font-size: 14px !important;
+  line-height: 1.5;
+}
+:where(.nav-link, .button, .search-field input, .filter-chip, .vote-tab,
+.vote-button, .field-label, .modal input, .modal select, .modal textarea) {
+  font-size: 15px !important;
+}
+:where(.hero-copy > p, .page-heading p, .panel-intro, .meal-day-content p,
+.logistics-card p, .suggestion-card p, .source-note, .stock-grid p,
+.premise-grid p, .discussion-body p) { line-height: 1.7; }
+:where(.button, .nav-link, .filter-chip, .vote-tab, .vote-button,
+.toggle, .check-box, .modal-close) { min-height: 44px; }
+:where(.toggle, .check-box) { min-width: 44px; }
+:where(.search-field) { min-height: 48px; }
+:where(.search-field input, .modal input, .modal select, .modal textarea) { min-height: 44px; }
+:focus-visible { outline: 3px solid #315f43; outline-offset: 3px; }
+@media (max-width: 760px) {
+  body { font-size: 18px; }
+  .shell { padding-left: 17px; padding-right: 17px; }
+  .nav-link { min-height: 44px; }
+  .hero-copy > p { font-size: 16px; }
+  .section-heading h2 { line-height: 1.2; }
+}
