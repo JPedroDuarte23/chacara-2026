@@ -897,11 +897,12 @@
     $('#avatar-initial').textContent=(state.name||'V').trim().charAt(0).toUpperCase();
     $('#profile-name-heading').textContent=state.name||'Participante';
     $('#profile-role').textContent=isOwner()?'Organizador do planejamento.':'Participante do grupo.';
+    $('#profile-account').textContent=state.user?.is_anonymous?'Acesso como visitante · sessão deste dispositivo':(state.user?.email?`Conta: ${state.user.email}`:'');
     const admin=$('#admin-tools'); admin.hidden=false;
     if(isOwner()) admin.innerHTML='<div class="admin-divider"></div><b>Organização</b><p>Você é o organizador deste quadro e pode aprovar ou recusar propostas.</p>';
     else if(state.cloud&&!state.group?.owner_id) admin.innerHTML='<div class="admin-divider"></div><b>Organização ainda sem responsável</b><p>Quem assumir primeiro poderá aprovar ou recusar propostas. Faça isso antes de compartilhar o link.</p><button class="button button-dark full-button" id="claim-owner-button" style="margin-top:10px">Assumir organização</button>';
     else admin.hidden=true;
-    $('#signout-button').textContent=state.cloud?'Sair deste dispositivo':'Trocar participante';
+    $('#signout-button').textContent=state.cloud?'Sair da conta':'Trocar participante';
   }
 
   async function toggleChecked(itemId) {
@@ -1030,6 +1031,49 @@
     applyTheme(next);
   });
 
+  let authMode = 'signup';
+  function setAuthMode(mode) {
+    authMode = mode;
+    const signup = mode === 'signup';
+    $('#auth-title').textContent = signup ? 'Criar sua conta' : 'Entrar na sua conta';
+    $('#auth-description').textContent = signup ? 'Use o mesmo e-mail e senha em todos os seus dispositivos.' : 'Entre com o e-mail e a senha cadastrados.';
+    $('#auth-name-field').hidden = !signup;
+    $('#auth-display-name').required = signup;
+    $('#auth-submit').textContent = signup ? 'Criar conta' : 'Entrar';
+    $('#auth-mode-toggle').textContent = signup ? 'Já tenho uma conta · Entrar' : 'Ainda não tenho conta · Criar conta';
+  }
+  async function submitAuth(event) {
+    event.preventDefault();
+    const email = $('#auth-email').value.trim();
+    const password = $('#auth-password').value;
+    const displayName = $('#auth-display-name').value.trim();
+    const submit = $('#auth-submit');
+    submit.disabled = true;
+    try {
+      if (authMode === 'signup') {
+        if (!displayName) throw new Error('Informe seu apelido no grupo.');
+        const {data,error} = await client.auth.signUp({email,password});
+        if (error) throw error;
+        if (!data.session || !data.user) throw new Error('A conta foi criada, mas não recebemos uma sessão. Confira se Confirm email está desativado no Supabase e tente entrar.');
+        state.user = data.user;
+        state.cloud = true;
+        closeModals();
+        await enterGroup(displayName);
+      } else {
+        const {data,error} = await client.auth.signInWithPassword({email,password});
+        if (error) throw error;
+        state.user = data.user;
+        state.cloud = true;
+        closeModals();
+        await startCloud();
+      }
+    } catch (error) {
+      showToast(error.message || 'Não foi possível autenticar.');
+    } finally {
+      submit.disabled = false;
+    }
+  }
+
   // Eventos
   $$('.nav-link').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.view)));
   $$('[data-go]').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.go)));
@@ -1058,6 +1102,12 @@
     else{state.name='';saveDemo();showModal('name-modal');}
   });
   $('#name-form').addEventListener('submit',e=>{e.preventDefault();const name=$('#display-name').value.trim();if(name)enterGroup(name);});
+  $('#create-account-button').addEventListener('click',()=>{setAuthMode('signup');$('#auth-form').reset();showModal('auth-modal');});
+  $('#login-account-button').addEventListener('click',()=>{setAuthMode('login');$('#auth-form').reset();showModal('auth-modal');});
+  $('#auth-mode-toggle').addEventListener('click',()=>setAuthMode(authMode==='signup'?'login':'signup'));
+  $('#auth-back-button').addEventListener('click',()=>{closeModals();showModal('name-modal');});
+  $('#auth-form').addEventListener('submit',submitAuth);
+
   $('#mobile-menu').addEventListener('click',()=>$('.main-nav').classList.toggle('open'));
   $$('[data-close-modal]').forEach(el=>el.addEventListener('click',closeModals));
   $$('.modal-backdrop').forEach(el=>el.addEventListener('click',e=>{if(e.target===el&&el.id!=='name-modal')closeModals();}));
