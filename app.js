@@ -635,7 +635,7 @@
   const state = {
     view:'overview', scenario:'base', category:'Todos', search:'', voteFilter:'pending',
     optionalSelected:Object.fromEntries(OPTIONAL_BLOCKS.map(b => [b.key,true])),
-    name:'', user:null, group:null, items:[], suggestions:[], votes:[], comments:[], members:[], checks:{},
+    name:'', user:null, group:null, items:[], suggestions:[], votes:[], comments:[], members:[], expenses:[], checks:{},
     ownerId:null, localOwnerName:null, cloud:false, channel:null, busy:false
   };
 
@@ -706,6 +706,7 @@
     state.votes = saved.votes || [];
     state.comments = saved.comments || [];
     state.members = saved.members || [];
+    state.expenses = saved.expenses || [];
     state.name = saved.name || '';
     state.localOwnerName = saved.localOwnerName || '';
     state.checks = saved.checks || {};
@@ -714,7 +715,7 @@
   }
   function saveDemo() {
     if (state.cloud) return;
-    localStorage.setItem(STORE_KEY, JSON.stringify({items:state.items,suggestions:state.suggestions,votes:state.votes,comments:state.comments,members:state.members,name:state.name,localOwnerName:state.localOwnerName,checks:state.checks}));
+    localStorage.setItem(STORE_KEY, JSON.stringify({items:state.items,suggestions:state.suggestions,votes:state.votes,comments:state.comments,members:state.members,expenses:state.expenses,name:state.name,localOwnerName:state.localOwnerName,checks:state.checks}));
   }
 
   async function startCloud() {
@@ -776,18 +777,20 @@
 
   async function loadCloudData() {
     const gid = state.group.id;
-    const [items,suggestions,votes,comments,members,checks] = await Promise.all([
+    const [items,suggestions,votes,comments,members,checks,expenses] = await Promise.all([
       client.from('items').select('*').eq('group_id',gid).order('created_at'),
       client.from('suggestions').select('*').eq('group_id',gid).order('created_at',{ascending:false}),
       client.from('votes').select('*').eq('group_id',gid),
       client.from('comments').select('*').eq('group_id',gid).order('created_at'),
       client.from('group_members').select('*').eq('group_id',gid).order('joined_at'),
-      client.from('shopping_checks').select('*').eq('group_id',gid)
+      client.from('shopping_checks').select('*').eq('group_id',gid),
+      client.from('expenses').select('*').eq('group_id',gid).order('expense_date',{ascending:false}).order('created_at',{ascending:false})
     ]);
-    for (const result of [items,suggestions,votes,comments,members,checks]) if (result.error) throw result.error;
+    for (const result of [items,suggestions,votes,comments,members,checks,expenses]) if (result.error) throw result.error;
     state.items = items.data || []; state.suggestions = suggestions.data || []; state.votes = votes.data || [];
     state.comments = comments.data || []; state.members = members.data || [];
     state.checks = Object.fromEntries((checks.data || []).map(c => [c.item_id,c.checked]));
+    state.expenses = expenses.data || [];
   }
 
   function listenForUpdates() {
@@ -798,6 +801,7 @@
       .on('postgres_changes',{event:'*',schema:'public',table:'votes',filter:`group_id=eq.${state.group.id}`},() => refreshCloud())
       .on('postgres_changes',{event:'*',schema:'public',table:'comments',filter:`group_id=eq.${state.group.id}`},() => refreshCloud())
       .on('postgres_changes',{event:'*',schema:'public',table:'shopping_checks',filter:`group_id=eq.${state.group.id}`},() => refreshCloud())
+      .on('postgres_changes',{event:'*',schema:'public',table:'expenses',filter:`group_id=eq.${state.group.id}`},() => refreshCloud())
       .on('postgres_changes',{event:'*',schema:'public',table:'group_members',filter:`group_id=eq.${state.group.id}`},() => refreshCloud())
       .on('postgres_changes',{event:'*',schema:'public',table:'groups',filter:`id=eq.${state.group.id}`},() => refreshCloud())
       .subscribe();
@@ -809,8 +813,39 @@
   }
 
   function renderAll() {
-    renderBudget(); renderOptionalList(); renderShopping(); renderMeals(); renderVotes(); renderMetrics(); renderProfile();
+    renderBudget(); renderOptionalList(); renderShopping(); renderMeals(); renderVotes(); renderExpenses(); renderMetrics(); renderProfile();
   }
+
+  function renderExpenses() {
+    const expenses = [...(state.expenses || [])].sort((a,b) =>
+      String(b.expense_date || '').localeCompare(String(a.expense_date || '')) ||
+      String(b.created_at || '').localeCompare(String(a.created_at || ''))
+    );
+    const common = expenses.filter(e => e.expense_type === 'common').reduce((sum,e) => sum + Number(e.amount || 0),0);
+    const alcohol = expenses.filter(e => e.expense_type === 'alcohol').reduce((sum,e) => sum + Number(e.amount || 0),0);
+    const total = common + alcohol;
+    const people = Math.max(1, Number(state.group?.people) || 12);
+    $('#expense-summary').innerHTML = `
+      <article class="expense-summary-card"><span>Custo comum</span><strong>${money(common)}</strong><small>${money(common / people)} por pessoa · ${people} pessoas</small></article>
+      <article class="expense-summary-card"><span>Bebidas alcoólicas</span><strong>${money(alcohol)}</strong><small>Categoria separada do custo comum</small></article>
+      <article class="expense-summary-card expense-summary-total"><span>Total de gastos lançados</span><strong>${money(total)}</strong><small>${expenses.length} ${expenses.length === 1 ? 'lançamento' : 'lançamentos'}</small></article>
+    `;
+    $('#expense-list').innerHTML = expenses.length ? expenses.map(expense => {
+      const isAlcohol = expense.expense_type === 'alcohol';
+      const member = state.members.find(m => m.user_id === expense.created_by)?.display_name || expense.created_name || 'Participante';
+      const date = expense.expense_date ? new Date(`${expense.expense_date}T12:00:00`).toLocaleDateString('pt-BR') : 'Data não informada';
+      const canDelete = !state.cloud || isOwner() || expense.created_by === state.user?.id;
+      return `
+        <article class="expense-card">
+          <div class="expense-card-main">
+            <div class="expense-card-head"><h3>${safe(expense.description)}</h3><strong>${money(expense.amount)}</strong></div>
+            <div class="expense-card-meta"><span class="expense-category ${isAlcohol ? 'alcohol' : 'common'}">${isAlcohol ? 'Bebidas alcoólicas' : 'Custo comum'}</span><span>${date}</span><span>Pago por: ${safe(expense.paid_by || 'Não informado')}</span><span>Lançado por: ${safe(member)}</span></div>
+          </div>
+          ${canDelete ? `<button class="expense-delete" type="button" data-delete-expense="${safe(expense.id)}" aria-label="Remover lançamento">Remover</button>` : ''}
+        </article>`;
+    }).join('') : '<div class="empty-state expense-empty">Ainda não há gastos lançados. Registre uma compra para começar o controle financeiro.</div>';
+  }
+
   function renderMetrics() {
     const b = budgetParts();
     $('#metric-total').textContent = money(b.total);
@@ -903,6 +938,65 @@
     else if(state.cloud&&!state.group?.owner_id) admin.innerHTML='<div class="admin-divider"></div><b>Organização ainda sem responsável</b><p>Quem assumir primeiro poderá aprovar ou recusar propostas. Faça isso antes de compartilhar o link.</p><button class="button button-dark full-button" id="claim-owner-button" style="margin-top:10px">Assumir organização</button>';
     else admin.hidden=true;
     $('#signout-button').textContent=state.cloud?'Sair da conta':'Trocar participante';
+  }
+
+
+  function openExpenseModal() {
+    $('#expense-form').reset();
+    $('#expense-date').value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10);
+    $('#expense-paid-by').value = state.name || '';
+    showModal('expense-modal');
+  }
+  async function submitExpense(form) {
+    const description = $('#expense-description').value.trim();
+    const amount = Number($('#expense-amount').value);
+    const expenseType = $('#expense-type').value;
+    const expenseDate = $('#expense-date').value;
+    const paidBy = $('#expense-paid-by').value.trim() || state.name || 'Participante';
+    if (!description) { showToast('Informe a descrição do gasto.'); return; }
+    if (!Number.isFinite(amount) || amount <= 0) { showToast('Informe um valor maior que zero.'); return; }
+    if (!['common','alcohol'].includes(expenseType)) { showToast('Selecione a categoria do gasto.'); return; }
+    if (!expenseDate) { showToast('Informe a data da compra.'); return; }
+    const expense = {
+      id:id(), group_id:state.group?.id, description, amount:round(amount), expense_type:expenseType,
+      expense_date:expenseDate, paid_by:paidBy, created_by:state.user?.id || null,
+      created_name:state.name || 'Participante', created_at:new Date().toISOString()
+    };
+    try {
+      if (state.cloud) {
+        const {error} = await client.from('expenses').insert(expense);
+        if (error) throw error;
+        await loadCloudData();
+      } else {
+        state.expenses.push(expense);
+        saveDemo();
+      }
+      closeModals(); form.reset(); renderAll(); showToast('Gasto lançado com sucesso.');
+    } catch (error) {
+      showToast(error.message || 'Não foi possível lançar o gasto.');
+    }
+  }
+  async function deleteExpense(expenseId) {
+    const expense = state.expenses.find(e => e.id === expenseId);
+    if (!expense) return;
+    if (state.cloud && !isOwner() && expense.created_by !== state.user?.id) {
+      showToast('Você só pode remover os lançamentos que criou.'); return;
+    }
+    if (!window.confirm('Remover este lançamento de gasto?')) return;
+    try {
+      if (state.cloud) {
+        const {data,error} = await client.from('expenses').delete().eq('id',expenseId).eq('group_id',state.group.id).select('id').maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error('O lançamento não foi removido. Verifique sua permissão.');
+        await loadCloudData();
+      } else {
+        state.expenses = state.expenses.filter(e => e.id !== expenseId);
+        saveDemo();
+      }
+      renderAll(); showToast('Lançamento removido.');
+    } catch (error) {
+      showToast(error.message || 'Não foi possível remover o lançamento.');
+    }
   }
 
   async function toggleChecked(itemId) {
@@ -1077,6 +1171,9 @@
   // Eventos
   $$('.nav-link').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.view)));
   $$('[data-go]').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.go)));
+  $('#add-expense-button').addEventListener('click',openExpenseModal);
+  $('#expense-form').addEventListener('submit',e=>{e.preventDefault();submitExpense(e.currentTarget);});
+  $('#expense-list').addEventListener('click',e=>{const btn=e.target.closest('[data-delete-expense]');if(btn)deleteExpense(btn.dataset.deleteExpense);});
   $('#scenario-grid').addEventListener('click',e=>{const btn=e.target.closest('[data-scenario]');if(!btn)return;state.scenario=btn.dataset.scenario;renderBudget();renderOptionalList();renderMetrics();renderShopping();});
   $('#optional-list').addEventListener('click',e=>{const btn=e.target.closest('[data-toggle-optional]');if(!btn)return;const key=btn.dataset.toggleOptional;state.optionalSelected[key]=!optionalFor(key);renderBudget();renderOptionalList();renderMetrics();});
   $('#item-search').addEventListener('input',e=>{state.search=e.target.value;renderShopping();});
