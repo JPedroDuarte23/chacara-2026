@@ -688,10 +688,11 @@
     const rest = Number(state.group?.[restKey] ?? (scenario === 'economic' ? 1447.60 : scenario === 'premium' ? 1997.47 : 1713.69));
     const items = allActiveItems();
     const core = items.filter(i => !i.optional_key && !i.optionalKey).reduce((sum,i) => sum + (itemPrice(i,scenario) || 0),0);
-    const optional = items.filter(i => i.optional_key || i.optionalKey).reduce((sum,i) => {
-      const key = i.optional_key || i.optionalKey;
-      return sum + (optionalFor(key) ? (itemPrice(i,scenario) || 0) : 0);
-    },0);
+    // O impacto dos adicionais é calculado pela mesma fonte usada nos controles,
+    // evitando divergência entre a seleção visual e os itens individuais da lista.
+    const optional = OPTIONAL_BLOCKS
+      .filter(block => optionalFor(block.key))
+      .reduce((sum,block) => sum + Number(block[scenario] || 0),0);
     const total = round(rest + core + optional);
     const selectedCount = OPTIONAL_BLOCKS.filter(b => optionalFor(b.key)).length;
     return {rest,core,optional,total,essential:round(rest+core),perPerson:total/12,selectedCount};
