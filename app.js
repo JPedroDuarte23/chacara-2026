@@ -656,8 +656,10 @@
   function showModal(name) { $(`#${name}`).hidden = false; }
   function closeModals() { $$('.modal-backdrop').forEach(m => m.hidden = true); }
   function setConnection(text, online=false) {
-    const el = $('#connection-status'); el.innerHTML = `<i></i>${safe(text)}`; el.classList.toggle('online',online);
-    $('#footer-mode').textContent = state.cloud ? 'Dados sincronizados pelo Supabase' : 'Modo demonstração · dados locais';
+    const el = $('#connection-status');
+    if (el) { el.innerHTML = `<i></i>${safe(text)}`; el.classList.toggle('online',online); }
+    const footer = $('#footer-mode');
+    if (footer) footer.textContent = state.cloud ? 'Dados sincronizados pelo Supabase' : 'Modo demonstração · dados locais';
   }
   function isOwner() { return state.cloud ? Boolean(state.user && state.group?.owner_id === state.user.id) : Boolean(state.name && state.localOwnerName === state.name); }
   function countVotes(suggestionId) {
