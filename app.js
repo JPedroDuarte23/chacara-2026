@@ -636,7 +636,7 @@
     view:'overview', scenario:'base', category:'Todos', search:'', voteFilter:'pending',
     optionalSelected:Object.fromEntries(OPTIONAL_BLOCKS.map(b => [b.key,true])),
     name:'', user:null, group:null, items:[], suggestions:[], votes:[], comments:[], members:[], expenses:[], checks:{},
-    ownerId:null, localOwnerName:null, cloud:false, channel:null, busy:false
+    ownerId:null, localOwnerName:null, cloud:false, channel:null, busy:false, expensesReady:false
   };
 
   let toastTimer;
@@ -712,6 +712,7 @@
     state.checks = saved.checks || {};
     state.group = { id:'demo-group', name:'Réveillon na chácara', slug, rest_economic:1447.60, rest_base:1713.69, rest_premium:1997.47 };
     state.cloud = false;
+    state.expensesReady = true;
   }
   function saveDemo() {
     if (state.cloud) return;
@@ -786,11 +787,21 @@
       client.from('shopping_checks').select('*').eq('group_id',gid),
       client.from('expenses').select('*').eq('group_id',gid).order('expense_date',{ascending:false}).order('created_at',{ascending:false})
     ]);
-    for (const result of [items,suggestions,votes,comments,members,checks,expenses]) if (result.error) throw result.error;
+    for (const result of [items,suggestions,votes,comments,members,checks]) if (result.error) throw result.error;
+    if (expenses.error) {
+      const message = expenses.error.message || '';
+      const missingTable = ['42P01','PGRST205'].includes(expenses.error.code) ||
+        /could not find the table|relation .*expenses.* does not exist/i.test(message);
+      if (!missingTable) throw expenses.error;
+      state.expenses = [];
+      state.expensesReady = false;
+    } else {
+      state.expenses = expenses.data || [];
+      state.expensesReady = true;
+    }
     state.items = items.data || []; state.suggestions = suggestions.data || []; state.votes = votes.data || [];
     state.comments = comments.data || []; state.members = members.data || [];
     state.checks = Object.fromEntries((checks.data || []).map(c => [c.item_id,c.checked]));
-    state.expenses = expenses.data || [];
   }
 
   function listenForUpdates() {
@@ -825,12 +836,15 @@
     const alcohol = expenses.filter(e => e.expense_type === 'alcohol').reduce((sum,e) => sum + Number(e.amount || 0),0);
     const total = common + alcohol;
     const people = Math.max(1, Number(state.group?.people) || 12);
+    const setupNeeded = state.cloud && !state.expensesReady;
+    $('#add-expense-button').disabled = setupNeeded;
+    $('#add-expense-button').title = setupNeeded ? 'Ative primeiro a tabela de gastos no Supabase.' : 'Lançar um novo gasto';
     $('#expense-summary').innerHTML = `
       <article class="expense-summary-card"><span>Custo comum</span><strong>${money(common)}</strong><small>${money(common / people)} por pessoa · ${people} pessoas</small></article>
       <article class="expense-summary-card"><span>Bebidas alcoólicas</span><strong>${money(alcohol)}</strong><small>Categoria separada do custo comum</small></article>
       <article class="expense-summary-card expense-summary-total"><span>Total de gastos lançados</span><strong>${money(total)}</strong><small>${expenses.length} ${expenses.length === 1 ? 'lançamento' : 'lançamentos'}</small></article>
     `;
-    $('#expense-list').innerHTML = expenses.length ? expenses.map(expense => {
+    $('#expense-list').innerHTML = setupNeeded ? '<div class="empty-state expense-empty">A tela está pronta, mas falta ativar a tabela de gastos no Supabase. Execute o arquivo <b>supabase/expenses.sql</b> no SQL Editor do projeto e recarregue esta página.</div>' : expenses.length ? expenses.map(expense => {
       const isAlcohol = expense.expense_type === 'alcohol';
       const member = state.members.find(m => m.user_id === expense.created_by)?.display_name || expense.created_name || 'Participante';
       const date = expense.expense_date ? new Date(`${expense.expense_date}T12:00:00`).toLocaleDateString('pt-BR') : 'Data não informada';
