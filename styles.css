@@ -181,3 +181,30 @@ body :where(.section-heading h2, .panel-heading h3, .page-heading h1) {
 :root[data-theme="dark"] .footer { border-color:#35443a; }
 :root[data-theme="dark"] .text-button { color:#b9d5a9; }
 :root[data-theme="dark"] .button-dark:hover { background:#426e52; }
+
+
+.theme-toggle {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid #cbd8c8;
+  border-radius: 50%;
+  background: #f0f5e9;
+  color: #294b35;
+  font-size: 21px;
+  cursor: pointer;
+}
+.theme-toggle:hover { background:#e3edd9; }
+:root[data-theme="dark"] .theme-toggle {
+  background:#2b3c30;
+  color:#f4e6a8;
+  border-color:#536858;
+}
+@media(max-width:760px) {
+  .topbar { gap:10px; padding-left:16px; padding-right:16px; }
+  .top-actions { gap:8px; }
+  .connection-pill { display:none; }
+  .theme-toggle { width:36px; height:36px; }
+}
