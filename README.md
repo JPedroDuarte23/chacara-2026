@@ -1,7 +1,7 @@
 # Réveillon na Chácara — site colaborativo
 
 Site estático para GitHub Pages, com orçamento interativo, checklist de compras, programação de refeições e votações. O projeto foi montado a partir do relatório enviado.
-
+ 
 ## O que está pronto
 
 - Simulador com os cenários Econômico, Base e Premium.
