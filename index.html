@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261217-3">
+  <link rel="stylesheet" href="styles.css?v=20261217-4">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=20261217-4"></script>
+  <script defer src="app.js?v=20261217-5"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -228,7 +228,28 @@
       <span class="section-kicker">BEM-VINDO AO GRUPO</span>
       <h2>Como podemos te chamar?</h2>
       <p>Entre com um apelido para identificar suas sugestões e seus votos.</p>
-      <form id="name-form"><label class="field-label" for="display-name">Seu apelido</label><input id="display-name" maxlength="28" required placeholder="Ex.: João"><button class="button button-dark full-button" type="submit">Entrar no planejamento →</button></form>
+      <form id="name-form"><label class="field-label" for="display-name">Seu apelido</label><input id="display-name" maxlength="28" required placeholder="Ex.: João"><button class="button button-dark full-button" type="submit">Continuar como visitante →</button></form>
+      <div class="auth-divider"><span>ou use uma conta</span></div>
+      <button class="button button-outline full-button" id="create-account-button" type="button">Criar conta com e-mail</button>
+      <button class="text-button full-button" id="login-account-button" type="button">Já tenho uma conta · Entrar</button>
+      <p class="auth-note">Com uma conta, você poderá acessar sua participação em outros celulares e computadores.</p>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="auth-modal" hidden>
+    <div class="modal modal-narrow">
+      <button class="modal-close" data-close-modal aria-label="Fechar">×</button>
+      <span class="section-kicker">ACESSO AO PLANEJAMENTO</span>
+      <h2 id="auth-title">Criar sua conta</h2>
+      <p id="auth-description">Use o mesmo e-mail e senha em todos os seus dispositivos.</p>
+      <form id="auth-form">
+        <div class="form-field" id="auth-name-field"><label class="field-label" for="auth-display-name">Seu apelido no grupo</label><input id="auth-display-name" maxlength="28" placeholder="Ex.: João"></div>
+        <div class="form-field"><label class="field-label" for="auth-email">E-mail</label><input id="auth-email" type="email" autocomplete="email" required placeholder="voce@exemplo.com"></div>
+        <div class="form-field"><label class="field-label" for="auth-password">Senha</label><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></div>
+        <button class="button button-dark full-button" id="auth-submit" type="submit">Criar conta</button>
+      </form>
+      <button class="text-button full-button" id="auth-mode-toggle" type="button">Já tenho uma conta · Entrar</button>
+      <button class="text-button full-button" id="auth-back-button" type="button">Voltar</button>
     </div>
   </div>
 
@@ -256,7 +277,7 @@
     <div class="modal modal-narrow">
       <button class="modal-close" data-close-modal aria-label="Fechar">×</button>
       <span class="section-kicker">SEU PERFIL</span><h2 id="profile-name-heading">Participante</h2>
-      <p id="profile-role">Participando do planejamento.</p>
+      <p id="profile-role">Participando do planejamento.</p><p id="profile-account"></p>
       <button class="button button-outline full-button" id="change-name-button">Alterar apelido</button>
       <button class="text-button signout-button" id="signout-button">Sair deste dispositivo</button>
       <div class="admin-tools" id="admin-tools" hidden><div class="admin-divider"></div><b>Organização</b><p>Você é o organizador deste quadro e pode aprovar ou recusar propostas.</p></div>
