@@ -458,3 +458,53 @@ body :where(.section-heading h2, .panel-heading h3, .page-heading h1) {
   .metric-value { font-size: clamp(19px, 5.8vw, 23px); }
   .metric-foot { font-size: 12px !important; }
 }
+
+
+/* Shared expense tracking */
+.expense-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 12px}
+.expense-summary-card{min-width:0;padding:18px 17px;border:1px solid var(--line);border-radius:16px;background:#fff;display:flex;flex-direction:column;gap:5px}
+.expense-summary-card span{font-size:15px;font-weight:700;color:#607263}
+.expense-summary-card strong{font:800 clamp(21px,2.4vw,28px) 'Manrope';letter-spacing:-.6px;color:#294b35;overflow-wrap:anywhere}
+.expense-summary-card small{font-size:14px;color:#69796d;line-height:1.45}
+.expense-summary-total{background:#f1f6eb;border-color:#dce8d4}
+.expense-rate-note{margin:0 0 18px;padding:12px 14px;border-radius:11px;background:#f6f8f3;color:#526557;font-size:15px;line-height:1.55}
+.expense-history-panel{margin-bottom:24px}
+.expense-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.expense-card{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 16px;border:1px solid var(--line);border-radius:13px;background:#fff;min-width:0}
+.expense-card-main{min-width:0;flex:1}
+.expense-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.expense-card-head h3{font:700 17px 'Manrope';margin:0;overflow-wrap:anywhere}
+.expense-card-head>strong{font:800 17px 'Manrope';white-space:nowrap;color:#294b35}
+.expense-card-meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px 13px;margin-top:9px;color:#64756a;font-size:14px}
+.expense-category{display:inline-flex;align-items:center;border-radius:20px;padding:4px 9px;font-size:13px;font-weight:700}
+.expense-category.common{background:#edf4e8;color:#456b43}
+.expense-category.alcohol{background:#f9f0df;color:#8a6527}
+.expense-delete{flex:none;border:1px solid #e5e9e2;border-radius:9px;background:#fff;color:#895b54;padding:8px 11px;font:600 13px 'DM Sans';cursor:pointer}
+.expense-delete:hover{background:#fbefed;border-color:#e5c9c4}
+.expense-empty{margin-top:4px;padding:27px 15px;text-align:center}
+:root[data-theme="dark"] .expense-summary-card,
+:root[data-theme="dark"] .expense-card,
+:root[data-theme="dark"] .expense-delete{background:#1d2922;border-color:#3b4b40;color:#edf3ee}
+:root[data-theme="dark"] .expense-summary-card span,
+:root[data-theme="dark"] .expense-summary-card small,
+:root[data-theme="dark"] .expense-card-meta{color:#c0cec3}
+:root[data-theme="dark"] .expense-summary-card strong,
+:root[data-theme="dark"] .expense-card-head>strong{color:#e4f0e5}
+:root[data-theme="dark"] .expense-summary-total,
+:root[data-theme="dark"] .expense-rate-note{background:#26372c;border-color:#405444;color:#d6e4d8}
+:root[data-theme="dark"] .expense-category.common{background:#294331;color:#d9ecd5}
+:root[data-theme="dark"] .expense-category.alcohol{background:#4a3b25;color:#f1d69e}
+:root[data-theme="dark"] .expense-delete:hover{background:#3d2927;border-color:#815a53}
+@media(max-width:760px){
+  .expense-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .expense-summary-card{padding:14px 12px}
+  .expense-summary-card strong{font-size:clamp(19px,5vw,24px)}
+  .expense-summary-card small{font-size:13px}
+  .expense-summary-total{grid-column:1/-1}
+  .expense-card{align-items:flex-start;padding:13px 11px;gap:9px}
+  .expense-card-head{flex-direction:column;gap:4px}
+  .expense-card-head h3{font-size:16px}
+  .expense-card-head>strong{font-size:17px}
+  .expense-card-meta{font-size:13px;gap:6px 9px}
+  .expense-delete{padding:7px 8px;font-size:12px}
+}
