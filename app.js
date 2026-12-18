@@ -693,7 +693,11 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
   }
   function showModal(name) { $(`#${name}`).hidden = false; }
-  function closeModals() { $$('.modal-backdrop').forEach(m => m.hidden = true); }
+  function closeModals(forceProfileSetup = false) {
+    $('.modal-backdrop').forEach(m => {
+      if (m.id !== 'profile-setup-modal' || forceProfileSetup) m.hidden = true;
+    });
+  }
   function setConnection(text, online=false) {
     const el = $('#connection-status');
     if (el) { el.innerHTML = `<i></i>${safe(text)}`; el.classList.toggle('online',online); }
@@ -1361,8 +1365,7 @@
     $('#auth-mode-toggle').textContent=signup?'Já tenho uma conta · Entrar':'Ainda não tenho conta · Criar conta';
   }
   function showProfileSetup() {
-    const name=sessionStorage.getItem(DISPLAY_STORAGE_KEY)||state.user?.user_metadata?.full_name||'';
-    $('#profile-display-name').value=name; $('#profile-invite-code').value=state.pendingInvite||'';
+    $('#profile-display-name').value=''; $('#profile-invite-code').value=state.pendingInvite||'';
     $('#profile-invite-field').hidden=!!state.pendingInvite; $('#profile-invite-code').required=!state.pendingInvite;
     setConnection('Convite necessário'); showModal('profile-setup-modal');
   }
@@ -1380,7 +1383,7 @@
       const {data:member,error:memberError}=await client.from('group_members').select('*').eq('group_id',group.id).eq('user_id',state.user.id).single();
       if(memberError)throw memberError; state.name=member.display_name;
       await loadCloudData(); listenForUpdates(); setConnection('Sincronizado',true);
-      closeModals();renderAll();showToast(`Bem-vindo(a), ${state.name}!`);
+      closeModals(true);renderAll();showToast(`Bem-vindo(a), ${state.name}!`);
     } catch(error){showToast(error.message||'Não foi possível concluir sua entrada.');}
     finally{submit.disabled=false;}
   }
@@ -1470,7 +1473,9 @@
 
   $('#mobile-menu').addEventListener('click',()=>$('.main-nav').classList.toggle('open'));
   $$('[data-close-modal]').forEach(el=>el.addEventListener('click',closeModals));
-  $$('.modal-backdrop').forEach(el=>el.addEventListener('click',e=>{if(e.target===el&&el.id!=='name-modal')closeModals();}));
+  $('.modal-backdrop').forEach(el=>el.addEventListener('click',e=>{
+    if(e.target===el&&el.id!=='name-modal'&&el.id!=='profile-setup-modal')closeModals();
+  }));
 
   async function boot(){
     $$('.view-panel').forEach(el=>el.classList.remove('active'));
