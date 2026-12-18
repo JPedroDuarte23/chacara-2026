@@ -789,36 +789,16 @@
     let {data:group,error:groupError} = await client.from('groups').select('*').eq('slug',slug).maybeSingle();
     if (groupError) throw groupError;
 
-    if (!group) {
-      if (!state.pendingInvite) {
-        setConnection('Convite necessário');
-        if ($('#invite-code')) { $('#invite-code').value = state.pendingInvite; $('#invite-code').required = true; }
-        showModal('name-modal');
-        return;
+    if (group) {
+      state.group = group;
+      const {data:member,error:memberError} = await client.from('group_members').select('*').eq('group_id',group.id).eq('user_id',state.user.id).maybeSingle();
+      if (memberError) throw memberError;
+      if (member) {
+        clearPendingInvite(); state.name = member.display_name;
+        await loadCloudData(); listenForUpdates(); setConnection('Sincronizado',true); renderAll(); return;
       }
-      const displayName = sessionStorage.getItem(DISPLAY_STORAGE_KEY) || $('#display-name')?.value.trim() || state.user.user_metadata?.full_name || 'Visitante';
-      await redeemInvite(displayName, state.pendingInvite);
-      ({data:group,error:groupError} = await client.from('groups').select('*').eq('slug',slug).maybeSingle());
-      if (groupError) throw groupError;
     }
-    if (!group) throw new Error('Não foi possível localizar o grupo após validar o convite.');
-    state.group = group;
-
-    let {data:member,error:memberError} = await client.from('group_members').select('*').eq('group_id',group.id).eq('user_id',state.user.id).maybeSingle();
-    if (memberError) throw memberError;
-    if (!member) {
-      if (!state.pendingInvite) {
-        setConnection('Convite necessário');
-        if ($('#invite-code')) { $('#invite-code').value = state.pendingInvite; $('#invite-code').required = true; }
-        showModal('name-modal');
-        return;
-      }
-      const displayName = sessionStorage.getItem(DISPLAY_STORAGE_KEY) || $('#display-name')?.value.trim() || state.user.user_metadata?.full_name || 'Visitante';
-      await redeemInvite(displayName, state.pendingInvite);
-      const result = await client.from('group_members').select('*').eq('group_id',group.id).eq('user_id',state.user.id).single();
-      if (result.error) throw result.error;
-      member = result.data;
-    }
+    showProfileSetup(); return;
     clearPendingInvite();
     state.name = member.display_name;
     await loadCloudData();
@@ -1379,81 +1359,59 @@
 
   let authMode = 'signup';
   function setAuthMode(mode) {
-    authMode = mode;
-    const signup = mode === 'signup';
-    $('#auth-title').textContent = signup ? 'Criar sua conta' : 'Entrar na sua conta';
-    $('#auth-description').textContent = signup ? 'Crie sua conta para participar. É necessário um convite válido do organizador.' : 'Entre com o e-mail e a senha cadastrados.';
-    $('#auth-name-field').hidden = !signup;
-    $('#auth-display-name').required = signup;
-    $('#auth-invite-field').hidden = !signup;
-    $('#auth-invite-code').required = signup;
-    if (signup && state.pendingInvite) $('#auth-invite-code').value = state.pendingInvite;
-    $('#auth-submit').textContent = signup ? 'Criar conta' : 'Entrar';
-    $('#auth-mode-toggle').textContent = signup ? 'Já tenho uma conta · Entrar' : 'Ainda não tenho conta · Criar conta';
+    authMode=mode; const signup=mode==='signup';
+    $('#auth-title').textContent=signup?'Criar sua conta':'Entrar na sua conta';
+    $('#auth-description').textContent=signup?'Cadastre seu e-mail e senha. Depois, você define seu apelido.':'Entre com o e-mail e a senha cadastrados.';
+    $('#auth-submit').textContent=signup?'Criar conta':'Entrar';
+    $('#auth-mode-toggle').textContent=signup?'Já tenho uma conta · Entrar':'Ainda não tenho conta · Criar conta';
+  }
+  function showProfileSetup() {
+    const name=sessionStorage.getItem(DISPLAY_STORAGE_KEY)||state.user?.user_metadata?.full_name||'';
+    $('#profile-display-name').value=name; $('#profile-invite-code').value=state.pendingInvite||'';
+    $('#profile-invite-field').hidden=!!state.pendingInvite; $('#profile-invite-code').required=!state.pendingInvite;
+    setConnection('Convite necessário'); showModal('profile-setup-modal');
+  }
+  async function completeProfileSetup(event) {
+    event.preventDefault(); const name=$('#profile-display-name').value.trim();
+    const token=normalizeInviteToken($('#profile-invite-code').value||state.pendingInvite||'');
+    const submit=$('#profile-setup-submit');
+    if(!name||name.length>28){showToast('Informe um apelido com até 28 caracteres.');return;}
+    if(!token){showToast('Cole o link ou código de convite enviado pelo organizador.');return;}
+    submit.disabled=true;
+    try {
+      setPendingInvite(token); await redeemInvite(name,token);
+      const {data:group,error:groupError}=await client.from('groups').select('*').eq('slug',slug).single();
+      if(groupError)throw groupError; state.group=group;
+      const {data:member,error:memberError}=await client.from('group_members').select('*').eq('group_id',group.id).eq('user_id',state.user.id).single();
+      if(memberError)throw memberError; state.name=member.display_name;
+      await loadCloudData(); listenForUpdates(); setConnection('Sincronizado',true);
+      closeModals();renderAll();showToast(`Bem-vindo(a), ${state.name}!`);
+    } catch(error){showToast(error.message||'Não foi possível concluir sua entrada.');}
+    finally{submit.disabled=false;}
   }
   async function signInWithGoogle() {
-    if (!client) { showToast('Autenticação indisponível no modo demonstração.'); return; }
+    if(!client){showToast('Autenticação indisponível no modo demonstração.');return;}
     try {
-      const tokenSource = $('#auth-modal')?.hidden ? $('#invite-code')?.value : $('#auth-invite-code')?.value;
-      const token = normalizeInviteToken(tokenSource || state.pendingInvite || '');
-      if (token) setPendingInvite(token);
-      const displayName = $('#display-name')?.value.trim() || $('#auth-display-name')?.value.trim() || '';
-      if (displayName) sessionStorage.setItem(DISPLAY_STORAGE_KEY, displayName);
-      if (state.user?.is_anonymous) {
-        const {error:signOutError} = await client.auth.signOut();
-        if (signOutError) throw signOutError;
-        state.user = null;
-      }
-      const redirectTo = window.location.origin + window.location.pathname;
-      const { error } = await client.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo }
-      });
-      if (error) throw error;
-    } catch (error) {
-      showToast(error.message || 'Não foi possível iniciar o login com Google.');
-    }
+      if(state.user?.is_anonymous){const {error}=await client.auth.signOut();if(error)throw error;state.user=null;}
+      const redirectTo=window.location.origin+window.location.pathname;
+      const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo}});
+      if(error)throw error;
+    } catch(error){showToast(error.message||'Não foi possível iniciar o login com Google.');}
   }
-
   async function submitAuth(event) {
-    event.preventDefault();
-    const email = $('#auth-email').value.trim();
-    const password = $('#auth-password').value;
-    const displayName = $('#auth-display-name').value.trim();
-    const submit = $('#auth-submit');
-    submit.disabled = true;
+    event.preventDefault();const email=$('#auth-email').value.trim(),password=$('#auth-password').value,submit=$('#auth-submit');submit.disabled=true;
     try {
-      if (authMode === 'signup') {
-        const token = $('#auth-invite-code').value.trim();
-        if (!displayName) throw new Error('Informe seu apelido no grupo.');
-        if (!token) throw new Error('Informe o código ou link de convite enviado pelo organizador.');
-        setPendingInvite(token);
-        sessionStorage.setItem(DISPLAY_STORAGE_KEY, displayName);
-        if (state.user?.is_anonymous) {
-          const {error:signOutError} = await client.auth.signOut();
-          if (signOutError) throw signOutError;
-          state.user = null;
-        }
-        const {data,error} = await client.auth.signUp({email,password});
-        if (error) throw error;
-        if (!data.session || !data.user) throw new Error('A conta foi criada, mas não recebemos uma sessão. Confira se Confirm email está desativado no Supabase e tente entrar novamente com o convite.');
-        state.user = data.user;
-        state.cloud = true;
-        closeModals();
-        await enterGroup(displayName);
+      if(authMode==='signup'){
+        if(state.user?.is_anonymous){const {error}=await client.auth.signOut();if(error)throw error;state.user=null;}
+        const {data,error}=await client.auth.signUp({email,password});if(error)throw error;
+        if(!data.session||!data.user)throw new Error('A conta foi criada, mas a confirmação por e-mail está ativa. Confirme o endereço e entre novamente.');
+        state.user=data.user;state.cloud=true;closeModals();await startCloud();
       } else {
-        const {data,error} = await client.auth.signInWithPassword({email,password});
-        if (error) throw error;
-        state.user = data.user;
-        state.cloud = true;
-        closeModals();
-        await startCloud();
+        const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;
+        state.user=data.user;state.cloud=true;closeModals();await startCloud();
       }
-    } catch (error) {
-      showToast(error.message || 'Não foi possível autenticar.');
-    } finally {
-      submit.disabled = false;
-    }
+    } catch(error){showToast(error.message||'Não foi possível autenticar.');}
+    finally{submit.disabled=false;}
   }
 
   // Eventos
@@ -1492,19 +1450,27 @@
     if(revoke)revokeGroupInvite(revoke.dataset.revokeInvite);
   });
   $('#profile-modal').addEventListener('submit',e=>{if(e.target.id==='invite-create-form')createGroupInvite(e);});
-  $('#change-name-button').addEventListener('click',()=>{closeModals();$('#display-name').value=state.name;$('#invite-code').required=false;showModal('name-modal');});
+  $('#change-name-button').addEventListener('click',()=>{closeModals();$('#display-name').value=state.name;$('#invite-code').value='';$('#invite-code').required=false;$('#visitor-invite-field').hidden=true;showModal('visitor-modal');});
   $('#signout-button').addEventListener('click',async()=>{
-    closeModals();
-    if(state.cloud){await client.auth.signOut();state.user=null;state.name='';state.channel?.unsubscribe();state.channel=null;showModal('name-modal');}
+    closeModals();if(state.cloud){await client.auth.signOut();state.user=null;state.name='';state.channel?.unsubscribe();state.channel=null;showModal('name-modal');}
     else{state.name='';saveDemo();showModal('name-modal');}
   });
-  $('#name-form').addEventListener('submit',e=>{e.preventDefault();const name=$('#display-name').value.trim();const token=$('#invite-code').value.trim();if(token)setPendingInvite(token);if(name)enterGroup(name);});
-  $('#create-account-button').addEventListener('click',()=>{setAuthMode('signup');$('#auth-form').reset();if(state.pendingInvite)$('#auth-invite-code').value=state.pendingInvite;showModal('auth-modal');});
-  $('#login-account-button').addEventListener('click',()=>{setAuthMode('login');$('#auth-form').reset();showModal('auth-modal');});
+  $('#visitor-entry-button').addEventListener('click',()=>{
+    $('#display-name').value='';$('#invite-code').value=state.pendingInvite||'';
+    $('#visitor-invite-field').hidden=!!state.pendingInvite;$('#invite-code').required=!state.pendingInvite;
+    closeModals();showModal('visitor-modal');
+  });
+  $('#visitor-back-button').addEventListener('click',()=>{closeModals();showModal('name-modal');});
+  $('#visitor-form').addEventListener('submit',e=>{
+    e.preventDefault();const name=$('#display-name').value.trim();
+    const token=normalizeInviteToken($('#invite-code').value||state.pendingInvite||'');
+    if(token)setPendingInvite(token);if(name)enterGroup(name);
+  });
+  $('#profile-setup-form').addEventListener('submit',completeProfileSetup);
+  $('#create-account-button').addEventListener('click',()=>{setAuthMode('signup');$('#auth-form').reset();closeModals();showModal('auth-modal');});
   $('#auth-mode-toggle').addEventListener('click',()=>setAuthMode(authMode==='signup'?'login':'signup'));
   $('#auth-back-button').addEventListener('click',()=>{closeModals();showModal('name-modal');});
   $('#auth-form').addEventListener('submit',submitAuth);
-  $('#google-login-button')?.addEventListener('click',signInWithGoogle);
   $('#google-login-from-name')?.addEventListener('click',signInWithGoogle);
 
   $('#mobile-menu').addEventListener('click',()=>$('.main-nav').classList.toggle('open'));
@@ -1517,7 +1483,7 @@
     if(cloudEnabled){
       state.cloud=true;
       try{await startCloud();}
-      catch(error){console.error('Falha ao conectar ao Supabase:',error);state.cloud=true;setConnection('Falha na conexão');renderProfile();if($('#invite-code')){ $('#invite-code').value=state.pendingInvite; $('#invite-code').required=true; }showToast(error.message || 'Não foi possível conectar ao grupo.');showModal('name-modal');}
+      catch(error){console.error('Falha ao conectar ao Supabase:',error);state.cloud=true;setConnection('Falha na conexão');renderProfile();showToast(error.message || 'Não foi possível conectar ao grupo.');showModal('name-modal');}
     }else{
       loadDemo();setConnection('Modo demonstração');renderAll();
       if(!state.name)showModal('name-modal');
