@@ -1269,3 +1269,25 @@ body { background:var(--p-ice); color:var(--p-ocean); }
   background:rgba(245,245,245,.12);
   border-color:rgba(245,245,245,.12);
 }
+
+
+/* Dark theme: distinguish the featured budget card from the ocean background */
+:root[data-theme="dark"] .metric-card.metric-main {
+  background:#167C80 !important;
+  color:#F5F5F5 !important;
+  border:1px solid #55B8A6 !important;
+  box-shadow:0 12px 28px rgba(0,0,0,.22);
+}
+:root[data-theme="dark"] .metric-card.metric-main .metric-top,
+:root[data-theme="dark"] .metric-card.metric-main .metric-foot,
+:root[data-theme="dark"] .metric-card.metric-main .metric-value {
+  color:#F5F5F5 !important;
+}
+:root[data-theme="dark"] .metric-card.metric-main .metric-symbol,
+:root[data-theme="dark"] .metric-card.metric-main .metric-trend {
+  color:#F4C95D !important;
+}
+:root[data-theme="dark"] .metric-card.metric-main .metric-trend {
+  background:rgba(245,245,245,.12);
+  border-color:rgba(245,245,245,.18);
+}
