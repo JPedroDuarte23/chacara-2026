@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261218-30">
+  <link rel="stylesheet" href="styles.css?v=20261218-31">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=20261218-22"></script>
+  <script defer src="app.js?v=20261218-23"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -269,7 +269,7 @@
         <div class="form-field" id="suggestion-quantity-field"><label class="field-label" id="suggestion-quantity-label" for="suggestion-quantity">Quantidade (opcional)</label><input id="suggestion-quantity" maxlength="50" placeholder="Ex.: 2 pacotes / 1,5 kg"><small id="suggestion-current-quantity" class="suggestion-category-hint" hidden></small></div>
         <div class="form-field full"><label class="field-label" for="suggestion-details">Motivo / observação</label><textarea id="suggestion-details" rows="3" maxlength="500" placeholder="Explique brevemente por que a mudança seria útil."></textarea></div>
         <div class="form-field" id="suggestion-price-field"><label class="field-label" for="suggestion-price">Impacto estimado (R$)</label><input id="suggestion-price" type="number" min="0" step="0.01" placeholder="Opcional"></div>
-        <div class="form-field form-hint" id="suggestion-price-hint"><span>💡</span><small>Informe o valor total estimado do item, não o preço por unidade.</small></div>
+        <div class="form-field form-hint" id="suggestion-price-hint"><span>💡</span><small>Informe o novo valor total do item. Deixe em branco para manter o preço atual.</small></div>
         <div class="form-field full"><button class="button button-dark full-button" type="submit">Publicar para votação →</button></div>
       </form>
     </div>
