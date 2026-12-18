@@ -132,7 +132,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_group_id uuid;
   v_claimed_id uuid;
@@ -157,7 +157,7 @@ begin
   return v_claimed_id is not null
     or public.is_group_owner(v_group_id);
 end;
-$;
+$$;
 
 revoke all on function public.claim_group_owner(text) from public, anon;
 grant execute on function public.claim_group_owner(text) to authenticated;
