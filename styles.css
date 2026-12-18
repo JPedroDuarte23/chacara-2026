@@ -1291,3 +1291,18 @@ body { background:var(--p-ice); color:var(--p-ocean); }
   background:rgba(245,245,245,.12);
   border-color:rgba(245,245,245,.18);
 }
+
+
+/* Desktop readability: dashboard schedule dates and navigation text links */
+@media (min-width: 761px) {
+  .meal-preview-row .meal-date {
+    font-size:14.5px !important;
+    line-height:1.35;
+    font-weight:800;
+  }
+  .text-button {
+    font-size:14px !important;
+    line-height:1.4;
+    padding:7px 8px;
+  }
+}
