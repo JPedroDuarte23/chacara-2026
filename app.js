@@ -661,7 +661,8 @@
     const footer = $('#footer-mode');
     if (footer) footer.textContent = state.cloud ? 'Dados sincronizados pelo Supabase' : 'Modo demonstração · dados locais';
   }
-  function isOwner() { return state.cloud ? Boolean(state.user && state.group?.owner_id === state.user.id) : Boolean(state.name && state.localOwnerName === state.name); }
+  function canParticipate() { return !state.cloud || Boolean(state.user && state.user.is_anonymous === false); }
+  function isOwner() { return state.cloud ? Boolean(canParticipate() && state.user && state.group?.owner_id === state.user.id) : Boolean(state.name && state.localOwnerName === state.name); }
   function countVotes(suggestionId) {
     const votes = state.votes.filter(v => v.suggestion_id === suggestionId);
     return { up:votes.filter(v => Number(v.value) > 0).length, down:votes.filter(v => Number(v.value) < 0).length,
@@ -838,8 +839,9 @@
     const total = common + alcohol;
     const people = Math.max(1, Number(state.group?.people) || 12);
     const setupNeeded = state.cloud && !state.expensesReady;
-    $('#add-expense-button').disabled = setupNeeded;
-    $('#add-expense-button').title = setupNeeded ? 'Ative primeiro a tabela de gastos no Supabase.' : 'Lançar um novo gasto';
+    $('#add-expense-button').hidden = !canParticipate();
+    $('#add-expense-button').disabled = setupNeeded || !canParticipate();
+    $('#add-expense-button').title = !canParticipate() ? 'Crie uma conta para lançar gastos.' : setupNeeded ? 'Ative primeiro a tabela de gastos no Supabase.' : 'Lançar um novo gasto';
     $('#expense-summary').innerHTML = `
       <article class="expense-summary-card"><span>Custo comum</span><strong>${money(common)}</strong><small>${money(common / people)} por pessoa · ${people} pessoas</small></article>
       <article class="expense-summary-card"><span>Bebidas alcoólicas</span><strong>${money(alcohol)}</strong><small>Categoria separada do custo comum</small></article>
@@ -849,7 +851,7 @@
       const isAlcohol = expense.expense_type === 'alcohol';
       const member = state.members.find(m => m.user_id === expense.created_by)?.display_name || expense.created_name || 'Participante';
       const date = expense.expense_date ? new Date(`${expense.expense_date}T12:00:00`).toLocaleDateString('pt-BR') : 'Data não informada';
-      const canDelete = !state.cloud || isOwner() || expense.created_by === state.user?.id;
+      const canDelete = canParticipate() && (!state.cloud || isOwner() || expense.created_by === state.user?.id);
       return `
         <article class="expense-card">
           <div class="expense-card-main">
@@ -912,15 +914,15 @@
     $('#shopping-list').innerHTML = filtered.length ? filtered.map(item => {
       const done=isChecked(item), price=itemPrice(item);
       const optional=item.optional_key||item.optionalKey;
-      const meta=[`#${String(item.number||'').padStart(2,'0')}`,item.quantity||'Quantidade a definir',item.category,item.stop?`Parada: ${item.stop}`:null].filter(Boolean).join(' · ');
+      const meta=[item.quantity||'Quantidade a definir',item.category,item.stop?`Parada: ${item.stop}`:null].filter(Boolean).join(' · ');
       const priceText=item.already_acquired?'Fora do orçamento':price===null?'No saldo consolidado':money(price);
       const itemBadge=item.already_acquired?'<span class="item-badge">já comprado</span>':optional?'<span class="item-badge">opcional</span>':'';
-      return `<article class="shopping-item ${done?'checked':''}"><button class="check-box ${done?'checked':''}" ${item.already_acquired?'disabled':''} data-check-item="${safe(item.id)}" aria-label="Marcar ${safe(item.name)}"></button><div class="item-main"><span class="item-name">${safe(item.name)} ${itemBadge}</span><span class="item-meta">${safe(meta)}${item.note||item.notes?` · ${safe(item.note||item.notes)}`:''}</span></div><div class="item-price"><b>${safe(priceText)}</b><small>${item.already_acquired?'comprado antes da viagem':price===null?'sem preço individual':(state.scenario==='base'?'cotação-base':'estimativa do cenário')}</small></div></article>`;
+      return `<article class="shopping-item ${done?'checked':''}"><button class="check-box ${done?'checked':''}" ${item.already_acquired || !canParticipate()?'disabled':''} data-check-item="${safe(item.id)}" aria-label="Marcar ${safe(item.name)}" title="${canParticipate()?'Marcar como comprado':'Crie uma conta para alterar o checklist'}"></button><div class="item-main"><span class="item-name">${safe(item.name)} ${itemBadge}</span><span class="item-meta">${safe(meta)}${item.note||item.notes?` · ${safe(item.note||item.notes)}`:''}</span></div><div class="item-price"><b>${safe(priceText)}</b><small>${item.already_acquired?'comprado antes da viagem':price===null?'sem preço individual':(state.scenario==='base'?'cotação-base':'estimativa do cenário')}</small></div></article>`;
     }).join('') : `<div class="empty-state">Nenhum produto encontrado com esse filtro.</div>`;
   }
   function renderMeals() {
     $('#meal-preview').innerHTML = MEALS.slice(0,3).map(m=>`<div class="meal-preview-row"><div class="meal-date">${m.date}</div><div><b>${safe(m.title)}</b><small>${safe(m.day)}</small></div></div>`).join('');
-    $('#meal-timeline').innerHTML = MEALS.map(m=>`<article class="meal-day"><div class="meal-day-date"><strong>${m.date}</strong><span>${safe(m.day)}</span></div><div class="meal-day-content"><h3>${safe(m.title)}</h3><div class="meal-tags">${m.tags.map(t=>`<span class="meal-tag">${safe(t)}</span>`).join('')}${m.optional.map(t=>`<span class="meal-tag optional">🟡 ${safe(t)}</span>`).join('')}</div><p>${safe(m.note)}</p></div></article>`).join('');
+    $('#meal-timeline').innerHTML = MEALS.map(m=>`<article class="meal-day"><div class="meal-day-date"><strong>${m.date}</strong><span>${safe(m.day)}</span></div><div class="meal-day-content"><h3>${safe(m.title)}</h3><div class="meal-tags">${m.tags.map(t=>`<span class="meal-tag">${safe(t)}</span>`).join('')}${m.optional.map(t=>`<span class="meal-tag optional"><span class="optional-dot" aria-hidden="true">●</span> ${safe(t)}</span>`).join('')}</div><p>${safe(m.note)}</p></div></article>`).join('');
   }
   function renderVotes() {
     const suggestions=state.suggestions;
@@ -938,7 +940,7 @@
       const cs=state.comments.filter(c=>c.suggestion_id===s.id);
       const details=s.details||'';
       const target=s.target_name||state.items.find(i=>i.id===s.item_id)?.name;
-      return `<article class="suggestion-card" data-suggestion-card="${safe(s.id)}"><div class="suggestion-head"><div><span class="suggestion-type">${kindLabel}${target?` · ${safe(target)}`:''}</span><h3>${safe(s.title)}</h3></div><span class="status-pill status-${status}">${status==='pending'?'Em votação':status==='approved'?'Aprovada':'Não aprovada'}</span></div><p>${safe(details||'Sem justificativa adicional.')}</p><div class="suggestion-meta">Por ${safe(member)} · ${date}${s.quantity?` · ${safe(s.quantity)}`:''}${s.proposed_price!==null&&s.proposed_price!==undefined?` · impacto estimado ${money(s.proposed_price)}`:''}</div><div class="suggestion-footer"><div class="vote-buttons">${status==='pending'?`<button class="vote-button ${tally.mine>0?'active':''}" data-vote="1" data-suggestion="${safe(s.id)}">👍 Apoio</button><button class="vote-button negative ${tally.mine<0?'active':''}" data-vote="-1" data-suggestion="${safe(s.id)}">👎 Contra</button>`:''}<span class="vote-count">${tally.up} a favor · ${tally.down} contra</span></div>${isOwner()&&status==='pending'?`<div class="owner-actions"><button class="approve-button" data-decide="approved" data-suggestion="${safe(s.id)}">Aprovar</button><button class="reject-button" data-decide="rejected" data-suggestion="${safe(s.id)}">Recusar</button></div>`:''}</div><details class="discussion"><summary>Comentários (${cs.length})</summary><div class="discussion-body">${cs.map(c=>`<p><b>${safe(c.display_name||'Participante')}:</b> ${safe(c.body)}</p>`).join('')}<form class="comment-form" data-comment-form="${safe(s.id)}"><input name="comment" maxlength="300" required placeholder="Comentar nesta proposta..."><button type="submit">Enviar</button></form></div></details></article>`;
+      return `<article class="suggestion-card" data-suggestion-card="${safe(s.id)}"><div class="suggestion-head"><div><span class="suggestion-type">${kindLabel}${target?` · ${safe(target)}`:''}</span><h3>${safe(s.title)}</h3></div><span class="status-pill status-${status}">${status==='pending'?'Em votação':status==='approved'?'Aprovada':'Não aprovada'}</span></div><p>${safe(details||'Sem justificativa adicional.')}</p><div class="suggestion-meta">Por ${safe(member)} · ${date}${s.quantity?` · ${safe(s.quantity)}`:''}${s.proposed_price!==null&&s.proposed_price!==undefined?` · impacto estimado ${money(s.proposed_price)}`:''}</div><div class="suggestion-footer"><div class="vote-buttons">${status==='pending'&&canParticipate()?`<button class="vote-button ${tally.mine>0?'active':''}" data-vote="1" data-suggestion="${safe(s.id)}">👍 Apoio</button><button class="vote-button negative ${tally.mine<0?'active':''}" data-vote="-1" data-suggestion="${safe(s.id)}">👎 Contra</button>`:''}<span class="vote-count">${tally.up} a favor · ${tally.down} contra</span></div>${isOwner()&&status==='pending'?`<div class="owner-actions"><button class="approve-button" data-decide="approved" data-suggestion="${safe(s.id)}">Aprovar</button><button class="reject-button" data-decide="rejected" data-suggestion="${safe(s.id)}">Recusar</button></div>`:''}</div><details class="discussion"><summary>Comentários (${cs.length})</summary><div class="discussion-body">${cs.map(c=>`<p><b>${safe(c.display_name||'Participante')}:</b> ${safe(c.body)}</p>`).join('')}${canParticipate()? `<form class="comment-form" data-comment-form="${safe(s.id)}"><input name="comment" maxlength="300" required placeholder="Comentar nesta proposta..."><button type="submit">Enviar</button></form>` : '<p class="visitor-readonly-note">Entre com uma conta para comentar.</p>'}</div></details></article>`;
     }).join(''):`<div class="no-suggestions">${state.voteFilter==='pending'?'Ainda não há propostas em votação. Seja o primeiro a sugerir uma ideia!':'Não há propostas nesta categoria.'}</div>`;
     $('#pending-count').textContent=pending;
     $('#target-item').innerHTML=allActiveItems().map(i=>`<option value="${safe(i.id)}">${safe(i.name)}</option>`).join('');
@@ -946,23 +948,28 @@
   function renderProfile() {
     $('#avatar-initial').textContent=(state.name||'V').trim().charAt(0).toUpperCase();
     $('#profile-name-heading').textContent=state.name||'Participante';
-    $('#profile-role').textContent=isOwner()?'Organizador do planejamento.':'Participante do grupo.';
+    $('#profile-role').textContent=isOwner()?'Organizador do planejamento.':canParticipate()?'Participante com permissão para interagir.':'Visitante · somente leitura.';
     $('#profile-account').textContent=state.user?.is_anonymous?'Acesso como visitante · sessão deste dispositivo':(state.user?.email?`Conta: ${state.user.email}`:'');
     const admin=$('#admin-tools'); admin.hidden=false;
     if(isOwner()) admin.innerHTML='<div class="admin-divider"></div><b>Organização</b><p>Você é o organizador deste quadro e pode aprovar ou recusar propostas.</p>';
+    else if(!canParticipate()) admin.innerHTML='<div class="admin-divider"></div><b>Acesso de visitante</b><p>Você pode consultar todo o planejamento. Para criar propostas, votar, comentar, marcar compras ou lançar gastos, entre com uma conta.</p><button class="button button-dark full-button" id="upgrade-account-button" style="margin-top:10px">Criar conta para participar</button>';
     else if(state.cloud&&!state.group?.owner_id) admin.innerHTML='<div class="admin-divider"></div><b>Organização ainda sem responsável</b><p>Quem assumir primeiro poderá aprovar ou recusar propostas. Faça isso antes de compartilhar o link.</p><button class="button button-dark full-button" id="claim-owner-button" style="margin-top:10px">Assumir organização</button>';
     else admin.hidden=true;
+    $('#new-suggestion-button').hidden=!canParticipate();
+    $('#new-suggestion-from-list').hidden=!canParticipate();
     $('#signout-button').textContent=state.cloud?'Sair da conta':'Trocar participante';
   }
 
 
   function openExpenseModal() {
+    if(!canParticipate()){showToast('Crie uma conta para lançar gastos.');return;}
     $('#expense-form').reset();
     $('#expense-date').value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10);
     $('#expense-paid-by').value = state.name || '';
     showModal('expense-modal');
   }
   async function submitExpense(form) {
+    if(!canParticipate()){showToast('Visitantes podem apenas visualizar os gastos.');return;}
     const description = $('#expense-description').value.trim();
     const amount = Number($('#expense-amount').value);
     const expenseType = $('#expense-type').value;
@@ -992,6 +999,7 @@
     }
   }
   async function deleteExpense(expenseId) {
+    if(!canParticipate()){showToast('Visitantes podem apenas visualizar os gastos.');return;}
     const expense = state.expenses.find(e => e.id === expenseId);
     if (!expense) return;
     if (state.cloud && !isOwner() && expense.created_by !== state.user?.id) {
@@ -1015,6 +1023,7 @@
   }
 
   async function toggleChecked(itemId) {
+    if(!canParticipate()){showToast('Crie uma conta para alterar o checklist.');return;}
     const item=state.items.find(i=>i.id===itemId); if(!item||item.already_acquired)return;
     const next=!isChecked(item);
     try {
@@ -1026,6 +1035,7 @@
     }catch(e){showToast(e.message||'Não foi possível atualizar.');}
   }
   async function submitSuggestion(form) {
+    if(!canParticipate()){showToast('Crie uma conta para enviar propostas.');return;}
     const kind=$('#suggestion-kind').value;
     const targetId=$('#target-item').value;
     const target=state.items.find(i=>i.id===targetId);
@@ -1045,6 +1055,7 @@
     }catch(e){showToast(e.message||'Não foi possível enviar a proposta.');}
   }
   async function castVote(suggestionId,value){
+    if(!canParticipate()){showToast('Crie uma conta para votar.');return;}
     const existing=state.votes.find(v=>v.suggestion_id===suggestionId&&(state.cloud?v.user_id===state.user.id:v.user_name===state.name));
     try{
       if(state.cloud){
@@ -1090,6 +1101,7 @@
     else if(s.kind==='edit'){const item=state.items.find(i=>i.id===s.item_id);if(item){item.name=s.title;if(s.quantity)item.quantity=s.quantity;if(s.proposed_price!==null&&s.proposed_price!==undefined){item.price_economic=item.price_base=item.price_premium=s.proposed_price;}}}
   }
   async function addComment(suggestionId,textValue){
+    if(!canParticipate()){showToast('Crie uma conta para comentar.');return;}
     const body=textValue.trim();if(!body)return;
     try{
       if(state.cloud){const {error}=await client.from('comments').insert({id:id(),group_id:state.group.id,suggestion_id:suggestionId,user_id:state.user.id,display_name:state.name,body});if(error)throw error;await loadCloudData();}
@@ -1098,6 +1110,7 @@
     }catch(e){showToast(e.message||'Não foi possível comentar.');}
   }
   async function claimOwner(){
+    if(!canParticipate()){showToast('Somente contas cadastradas podem assumir a organização.');return;}
     try{
       if(state.cloud){const {data,error}=await client.rpc('claim_group_owner',{p_slug:slug});if(error)throw error;if(!data)throw new Error('A organização já foi assumida por outra pessoa.');await refreshGroup();}
       else{state.localOwnerName=state.name;saveDemo();}
@@ -1206,7 +1219,7 @@
   $('#vote-tabs').addEventListener('click',e=>{const btn=e.target.closest('[data-vote-filter]');if(!btn)return;state.voteFilter=btn.dataset.voteFilter;renderVotes();});
   $('#share-button').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);showToast('Link copiado. Envie para o grupo!');}catch(_){showToast(location.href);}});
   $('#profile-button').addEventListener('click',()=>showModal('profile-modal'));
-  $('#profile-modal').addEventListener('click',e=>{if(e.target.id==='claim-owner-button')claimOwner();});
+  $('#profile-modal').addEventListener('click',e=>{if(e.target.id==='claim-owner-button')claimOwner();if(e.target.id==='upgrade-account-button'){setAuthMode('signup');$('#auth-form').reset();showModal('auth-modal');}});
   $('#change-name-button').addEventListener('click',()=>{closeModals();$('#display-name').value=state.name;showModal('name-modal');});
   $('#signout-button').addEventListener('click',async()=>{
     closeModals();
