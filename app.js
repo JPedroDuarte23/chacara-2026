@@ -1006,7 +1006,7 @@
 
   function renderBudget() {
     const b = budgetParts();
-    $('.scenario-card').forEach(el => {
+    $$('.scenario-card').forEach(el => {
       el.classList.toggle('selected',el.dataset.scenario===state.scenario);
       const estimate = budgetParts(el.dataset.scenario);
       const total = $('strong',el);
