@@ -999,3 +999,12 @@ body { background:var(--paper); color:var(--ink); }
 :root[data-theme="dark"] .expense-category.alcohol { background:#633b36; color:#ffd0c5; }
 :root[data-theme="dark"] .expense-delete { background:#19323a; border-color:#754b47; color:#ffb5a9; }
 :root[data-theme="dark"] .expense-delete:hover { background:#4c2d2c; }
+
+/* Show the category palette at rest, not only on hover. */
+.filter-chip:not(.active) {
+  background:var(--filter-bg,#f0f6f6);
+  color:var(--filter-ink,#55727e);
+  border-color:var(--filter-line,#d9e8e8);
+}
+.expense-rate-note { background:#edf3fb; border:1px solid #d7e4f3; color:#456587; }
+:root[data-theme="dark"] .expense-rate-note { background:#1d3b5a; border-color:#345d82; color:#d2e6ff; }
