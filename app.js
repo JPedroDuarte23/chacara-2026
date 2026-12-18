@@ -1061,6 +1061,8 @@
   }
   function renderShopping() {
     const items = allActiveItems().filter(i => i.is_shopping_item !== false);
+    const quantityButton=$('#new-quantity-request-button');
+    if(quantityButton) quantityButton.hidden=!canParticipate();
     const checked = items.filter(isChecked).length;
     const pct = items.length ? Math.round(checked/items.length*100) : 0;
     $('#shopping-summary').innerHTML = `<strong>${checked} / ${items.length}</strong><span>itens marcados como comprados</span><div class="progress-track"><span style="width:${pct}%"></span></div><span>${pct}% concluído</span>`;
@@ -1086,19 +1088,23 @@
     const suggestions=state.suggestions;
     const pending=suggestions.filter(s=>s.status==='pending').length;
     const approved=suggestions.filter(s=>s.status==='approved').length;
-    const rejected=suggestions.filter(s=>s.status==='rejected').length;
     $('#vote-summary-grid').innerHTML = `<div class="vote-summary-card"><span>Em votação</span><b>${pending}</b></div><div class="vote-summary-card"><span>Aprovadas</span><b>${approved}</b></div><div class="vote-summary-card"><span>Participantes</span><b>${Math.max(1,state.members.length)}</b></div>`;
     $$('.vote-tab').forEach(el=>el.classList.toggle('active',el.dataset.voteFilter===state.voteFilter));
     const shown=suggestions.filter(s=>state.voteFilter==='all'||s.status===state.voteFilter);
     $('#suggestions-list').innerHTML=shown.length?shown.map(s=>{
       const tally=countVotes(s.id); const status=s.status||'pending';
-      const kindLabel={add:'Adicionar item',remove:'Remover item',edit:'Alterar item'}[s.kind]||'Sugestão';
+      const quantityChange=s.kind==='edit'&&Boolean(s.target_name)&&s.title===s.target_name&&Boolean(String(s.quantity||'').trim());
+      const kindLabel=quantityChange?'Alterar quantidade':({add:'Adicionar item',remove:'Remover item',edit:'Alterar item'}[s.kind]||'Sugestão');
       const member=state.members.find(m=>m.user_id===s.created_by)?.display_name || s.created_name || 'Participante';
       const date=s.created_at?new Date(s.created_at).toLocaleDateString('pt-BR'):'agora';
       const cs=state.comments.filter(c=>c.suggestion_id===s.id);
       const details=s.details||'';
       const target=s.target_name||state.items.find(i=>i.id===s.item_id)?.name;
-      return `<article class="suggestion-card" data-suggestion-card="${safe(s.id)}"><div class="suggestion-head"><div><span class="suggestion-type">${kindLabel}${target?` · ${safe(target)}`:''}</span><h3>${safe(s.title)}</h3></div><span class="status-pill status-${status}">${status==='pending'?'Em votação':status==='approved'?'Aprovada':'Não aprovada'}</span></div><p>${safe(details||'Sem justificativa adicional.')}</p><div class="suggestion-meta">Por ${safe(member)} · ${date}${s.quantity?` · ${safe(s.quantity)}`:''}${s.proposed_price!==null&&s.proposed_price!==undefined?` · impacto estimado ${money(s.proposed_price)}`:''}</div><div class="suggestion-footer"><div class="vote-buttons">${status==='pending'&&canParticipate()?`<button class="vote-button ${tally.mine>0?'active':''}" data-vote="1" data-suggestion="${safe(s.id)}">Apoio</button><button class="vote-button negative ${tally.mine<0?'active':''}" data-vote="-1" data-suggestion="${safe(s.id)}">Contra</button>`:''}<span class="vote-count">${tally.up} a favor · ${tally.down} contra</span></div>${isOwner()&&status==='pending'?`<div class="owner-actions"><button class="approve-button" data-decide="approved" data-suggestion="${safe(s.id)}">Aprovar</button><button class="reject-button" data-decide="rejected" data-suggestion="${safe(s.id)}">Recusar</button></div>`:''}</div><details class="discussion"><summary>Comentários (${cs.length})</summary><div class="discussion-body">${cs.map(c=>`<p><b>${safe(c.display_name||'Participante')}:</b> ${safe(c.body)}</p>`).join('')}${canParticipate()? `<form class="comment-form" data-comment-form="${safe(s.id)}"><input name="comment" maxlength="300" required placeholder="Comentar nesta proposta..."><button type="submit">Enviar</button></form>` : '<p class="visitor-readonly-note">Entre com uma conta para comentar.</p>'}</div></details></article>`;
+      const quantityMeta=s.quantity?(quantityChange?` · nova quantidade: ${safe(s.quantity)}`:` · ${safe(s.quantity)}`):'';
+      const actionButtons=status==='pending'&&canParticipate()
+        ?`<div class="owner-actions"><button class="approve-button" data-decide="approved" data-suggestion="${safe(s.id)}">Aprovar</button>${isOwner()? `<button class="reject-button" data-decide="rejected" data-suggestion="${safe(s.id)}">Recusar</button>`:''}</div>`
+        :'';
+      return `<article class="suggestion-card" data-suggestion-card="${safe(s.id)}"><div class="suggestion-head"><div><span class="suggestion-type">${kindLabel}${target?` · ${safe(target)}`:''}</span><h3>${safe(s.title)}</h3></div><span class="status-pill status-${status}">${status==='pending'?'Em votação':status==='approved'?'Aprovada':'Não aprovada'}</span></div><p>${safe(details||'Sem justificativa adicional.')}</p><div class="suggestion-meta">Por ${safe(member)} · ${date}${quantityMeta}${s.proposed_price!==null&&s.proposed_price!==undefined?` · impacto estimado ${money(s.proposed_price)}`:''}</div><div class="suggestion-footer"><div class="vote-buttons">${status==='pending'&&canParticipate()?`<button class="vote-button ${tally.mine>0?'active':''}" data-vote="1" data-suggestion="${safe(s.id)}">Apoio</button><button class="vote-button negative ${tally.mine<0?'active':''}" data-vote="-1" data-suggestion="${safe(s.id)}">Contra</button>`:''}<span class="vote-count">${tally.up} a favor · ${tally.down} contra</span></div>${actionButtons}</div><details class="discussion"><summary>Comentários (${cs.length})</summary><div class="discussion-body">${cs.map(c=>`<p><b>${safe(c.display_name||'Participante')}:</b> ${safe(c.body)}</p>`).join('')}${canParticipate()? `<form class="comment-form" data-comment-form="${safe(s.id)}"><input name="comment" maxlength="300" required placeholder="Comentar nesta proposta..."><button type="submit">Enviar</button></form>` : '<p class="visitor-readonly-note">Entre com uma conta para comentar.</p>'}</div></details></article>`;
     }).join(''):`<div class="no-suggestions">${state.voteFilter==='pending'?'Ainda não há propostas em votação. Seja o primeiro a sugerir uma ideia!':'Não há propostas nesta categoria.'}</div>`;
     $('#pending-count').textContent=pending;
     $('#target-item').innerHTML=allActiveItems().map(i=>`<option value="${safe(i.id)}">${safe(i.name)}</option>`).join('');
@@ -1207,14 +1213,25 @@
   }
   function syncSuggestionFormState(refreshTitle=false) {
     const kind=$('#suggestion-kind').value;
+    const quantityMode=kind==='quantity';
     const targetId=$('#target-item').value;
     const target=kind==='add'?null:state.items.find(item=>String(item.id)===String(targetId));
     const categorySelect=$('#suggestion-category');
-    const categoryField=categorySelect.closest('.form-field');
+    const categoryField=$('#suggestion-category-field');
     const categoryHint=$('#suggestion-category-hint');
+    const titleField=$('#suggestion-title-field');
+    const titleInput=$('#suggestion-title');
+    const quantityInput=$('#suggestion-quantity');
+    const quantityField=quantityInput.closest('.form-field');
+    const quantityLabel=$('#suggestion-quantity-label');
+    const currentQuantity=$('#suggestion-current-quantity');
+    const priceField=$('#suggestion-price-field');
+    const priceHint=$('#suggestion-price-hint');
 
     $('#target-item-field').hidden=kind==='add';
-    $('#suggestion-title').placeholder=kind==='remove'
+    titleField.hidden=quantityMode;
+    titleInput.readOnly=quantityMode;
+    titleInput.placeholder=kind==='remove'
       ?'Confirme o item que deseja remover'
       :kind==='edit'?'Nome ou descrição atualizada':'Ex.: incluir pão francês no café';
 
@@ -1230,9 +1247,9 @@
         }
         categorySelect.value=originalCategory;
       }
-      if(refreshTitle) $('#suggestion-title').value=target.name||'';
+      if(refreshTitle||quantityMode) titleInput.value=target.name||'';
     }
-    categoryField.hidden=kind==='remove';
+    categoryField.hidden=kind==='remove'||quantityMode;
     categorySelect.disabled=kind!=='add';
     if(categoryHint){
       categoryHint.hidden=kind!=='edit';
@@ -1240,6 +1257,16 @@
         ?`A categoria original será mantida: ${target?.category||'Outro'}.`
         :'';
     }
+    quantityLabel.textContent=quantityMode?'Nova quantidade':'Quantidade (opcional)';
+    quantityInput.required=quantityMode;
+    quantityInput.placeholder=quantityMode?'Ex.: 5 kg / 4 pacotes':'Ex.: 2 pacotes / 1,5 kg';
+    currentQuantity.hidden=!quantityMode||!target;
+    currentQuantity.textContent=quantityMode&&target
+      ?`Quantidade atual: ${target.quantity||'não informada'}`
+      :'';
+    quantityField.classList.toggle('full',quantityMode);
+    priceField.hidden=kind==='remove'||quantityMode;
+    priceHint.hidden=kind==='remove'||quantityMode;
     return target;
   }
 
@@ -1247,20 +1274,23 @@
     if(!canParticipate()){showToast('Crie uma conta para enviar propostas.');return;}
     if(form.dataset.submitting==='true') return;
 
-    const kind=$('#suggestion-kind').value;
+    const formKind=$('#suggestion-kind').value;
+    const isQuantityRequest=formKind==='quantity';
+    const kind=isQuantityRequest?'edit':formKind;
     if(!['add','remove','edit'].includes(kind)){showToast('Selecione um tipo de proposta válido.');return;}
-    const targetId=kind==='add'?null:$('#target-item').value;
-    const target=kind==='add'?null:state.items.find(item=>String(item.id)===String(targetId));
-    const title=$('#suggestion-title').value.trim();
+    const targetId=formKind==='add'?null:$('#target-item').value;
+    const target=formKind==='add'?null:state.items.find(item=>String(item.id)===String(targetId));
+    const title=isQuantityRequest?(target?.name||''):$('#suggestion-title').value.trim();
     const details=$('#suggestion-details').value.trim();
     const quantity=$('#suggestion-quantity').value.trim();
     const category=kind==='edit'?(target?.category||'Outro'):$('#suggestion-category').value;
-    const priceRaw=$('#suggestion-price').value;
+    const priceRaw=isQuantityRequest?'':$('#suggestion-price').value;
     const proposedPrice=priceRaw===''?null:Number(priceRaw);
 
-    if(!title){showToast('Dê um título à proposta.');return;}
+    if(!title){showToast(isQuantityRequest?'Selecione um produto para alterar a quantidade.':'Dê um título à proposta.');return;}
     if(kind!=='add'&&!target){showToast('Escolha um item existente na lista.');return;}
     if(kind!=='add'&&!targetId){showToast('Selecione o produto que deseja alterar.');return;}
+    if(isQuantityRequest&&!quantity){showToast('Informe a nova quantidade desejada.');return;}
 
     const suggestion={
       id:id(),
@@ -1300,7 +1330,7 @@
       renderAll();
       syncSuggestionFormState();
       switchView('votes');
-      showToast(kind==='edit'?'Alteração enviada para votação!':kind==='remove'?'Remoção enviada para votação!':'Proposta publicada para votação!');
+      showToast(isQuantityRequest?'Pedido de alteração de quantidade enviado!':kind==='edit'?'Alteração enviada para votação!':kind==='remove'?'Remoção enviada para votação!':'Proposta publicada para votação!');
     }catch(e){
       showToast(e.message||'Não foi possível enviar a proposta.');
     }finally{
@@ -1325,19 +1355,18 @@
   }
   const decisionsInFlight=new Set();
   async function decideSuggestion(suggestionId,status){
-    if(!isOwner()||!['approved','rejected'].includes(status)||decisionsInFlight.has(suggestionId))return;
+    if(!canParticipate()||!['approved','rejected'].includes(status)||(status==='rejected'&&!isOwner())||decisionsInFlight.has(suggestionId))return;
     const suggestion=state.suggestions.find(s=>s.id===suggestionId);
     if(!suggestion||suggestion.status!=='pending')return;
     decisionsInFlight.add(suggestionId);
     try{
       if(state.cloud){
-        if(status==='approved') await applyApprovedCloud(suggestion);
-        const {data,error}=await client.from('suggestions')
-          .update({status,decided_by:state.user.id,decided_at:new Date().toISOString()})
-          .eq('id',suggestionId).eq('status','pending')
-          .select('id').maybeSingle();
+        const {data,error}=await client.rpc('decide_group_suggestion',{
+          p_suggestion_id:suggestionId,
+          p_status:status
+        });
         if(error)throw error;
-        if(!data)throw new Error('Esta proposta já foi processada. Atualize a lista antes de tentar novamente.');
+        if(data!==true)throw new Error('A decisão não foi confirmada. Atualize a lista e tente novamente.');
         await loadCloudData();
       }else{
         if(status==='approved')applyApprovedLocal(suggestion);
@@ -1543,8 +1572,11 @@
   function openSuggestion(kind='add'){
     if(!canParticipate()){showToast('Crie uma conta para enviar propostas.');return;}
     $('#suggestion-form').reset();
+    $('#target-item').innerHTML=allActiveItems().filter(item=>item.is_shopping_item!==false).map(item=>`<option value="${safe(item.id)}">${safe(item.name)}</option>`).join('');
     $('#suggestion-kind').value=kind;
+    if(kind!=='add'&&$('#target-item').options.length) $('#target-item').selectedIndex=0;
     syncSuggestionFormState(kind!=='add');
+    $('#suggestion-title').readOnly=kind==='quantity';
     showModal('suggestion-modal');
   }
 
@@ -1646,6 +1678,7 @@
   $('#suggestion-form').addEventListener('submit',e=>{e.preventDefault();submitSuggestion(e.currentTarget);});
   $('#new-suggestion-button').addEventListener('click',()=>openSuggestion('add'));
   $('#new-suggestion-from-list').addEventListener('click',()=>openSuggestion('add'));
+  $('#new-quantity-request-button').addEventListener('click',()=>openSuggestion('quantity'));
   $('#vote-tabs').addEventListener('click',e=>{const btn=e.target.closest('[data-vote-filter]');if(!btn)return;state.voteFilter=btn.dataset.voteFilter;renderVotes();});
   $('#share-button').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);showToast('Link copiado. Envie para o grupo!');}catch(_){showToast(location.href);}});
   $('#profile-button').addEventListener('click',()=>{renderProfile();showModal('profile-modal');if(isOwner())loadGroupInvites();});
