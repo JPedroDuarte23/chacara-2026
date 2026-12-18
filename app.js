@@ -13,13 +13,6 @@
     base: { label: 'Base / equilibrado', full: 3182.85, essential: 2892.68, per: 265.24 },
     premium: { label: 'Premium', full: 3708.32, essential: 3365.78, per: 309.03 }
   };
-  const OPTIONAL_BLOCKS = [
-    { key: 'paes-queijo', name: 'Pães de queijo', quantity: '4 pacotes de 1 kg', detail: '1 kg por manhã nos quatro dias', economic: 71.60, base: 91.60, premium: 111.60 },
-    { key: 'pave', name: 'Sobremesa · Pavê de Bis', quantity: '1 receita para o grupo', detail: '3 leites condensados, 4 cremes de leite, 3 chocolates meio amargos, 2 Bis e Maizena', economic: 78.72, base: 86.88, premium: 96.41 },
-    { key: 'molhos', name: 'Molhos de churrasco', quantity: 'kit de molhos', detail: 'Alho, pimenta/tasty, chimichurri + azeite 500 ml e barbecue', economic: 61.84, base: 70.86, premium: 87.90 },
-    { key: 'batatas', name: 'Batatas para purê do hot dog', quantity: '1,5 kg', detail: 'Batata inglesa para o purê do hot dog', economic: 9.02, base: 10.35, premium: 12.06 },
-    { key: 'milho', name: 'Milho verde · hot dog', quantity: '2 latas/sachês de 170 g', detail: 'Adicional opcional para o hot dog', economic: 4.58, base: 5.58, premium: 6.98 }
-  ];
 
   const SEED_ITEMS = [
   {
@@ -634,7 +627,7 @@
 
   const state = {
     view:'overview', scenario:'base', category:'Todos', search:'', voteFilter:'pending',
-    optionalSelected:Object.fromEntries(OPTIONAL_BLOCKS.map(b => [b.key,true])),
+    optionalSelected:{},
     name:'', user:null, group:null, items:[], suggestions:[], votes:[], comments:[], members:[], expenses:[], checks:{},
     ownerId:null, localOwnerName:null, cloud:false, channel:null, busy:false, expensesReady:false
   };
@@ -669,6 +662,20 @@
       mine:votes.find(v => v.user_id === state.user?.id || (!state.cloud && v.user_name === state.name))?.value || 0 };
   }
   function optionalFor(key) { return state.optionalSelected[key] !== false; }
+  function optionalGroups() {
+    const groups = new Map();
+    allActiveItems().filter(item => item.optional_key || item.optionalKey).forEach(item => {
+      const key = item.optional_key || item.optionalKey;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(item);
+      if (!(key in state.optionalSelected)) state.optionalSelected[key] = true;
+    });
+    return [...groups.entries()].map(([key,items]) => ({
+      key, items,
+      name: items.find(item => item.optional_name)?.optional_name || key.replace(/[-_]+/g,' ').replace(/\\b\\w/g,c=>c.toLocaleUpperCase('pt-BR')),
+      detail: items.map(item => item.name + (item.quantity ? ' · ' + item.quantity : '')).join(' + ')
+    }));
+  }
   function itemPrice(item, scenario=state.scenario) {
     const key = scenario === 'economic' ? 'price_economic' : scenario === 'premium' ? 'price_premium' : 'price_base';
     const legacyKey = scenario === 'economic' ? 'economic' : scenario === 'premium' ? 'premium' : 'base';
@@ -691,11 +698,10 @@
     const core = items.filter(i => !i.optional_key && !i.optionalKey).reduce((sum,i) => sum + (itemPrice(i,scenario) || 0),0);
     // O impacto dos adicionais é calculado pela mesma fonte usada nos controles,
     // evitando divergência entre a seleção visual e os itens individuais da lista.
-    const optional = OPTIONAL_BLOCKS
-      .filter(block => optionalFor(block.key))
-      .reduce((sum,block) => sum + Number(block[scenario] || 0),0);
+    const groups = optionalGroups();
+    const optional = groups.filter(group => optionalFor(group.key)).reduce((sum,group) => sum + group.items.reduce((subtotal,item) => subtotal + (itemPrice(item,scenario) || 0),0),0);
     const total = round(rest + core + optional);
-    const selectedCount = OPTIONAL_BLOCKS.filter(b => optionalFor(b.key)).length;
+    const selectedCount = groups.filter(group => optionalFor(group.key)).length;
     return {rest,core,optional,total,essential:round(rest+core),perPerson:total/12,selectedCount};
   }
   function scenarioFull(scenario) { return SCENARIOS[scenario].full; }
@@ -826,7 +832,7 @@
   }
 
   function renderAll() {
-    renderBudget(); renderOptionalList(); renderShopping(); renderMeals(); renderVotes(); renderExpenses(); renderMetrics(); renderProfile();
+    renderBudget(); renderOptionalList(); renderShopping(); renderMeals(); renderMeatSummary(); renderVotes(); renderExpenses(); renderMetrics(); renderProfile();
   }
 
   function renderExpenses() {
@@ -868,7 +874,7 @@
     $('#metric-total').textContent = money(b.total);
     $('#metric-person').textContent = money(b.perPerson);
     $('#metric-scenario-label').textContent = `${SCENARIOS[state.scenario].label} · ${b.selectedCount===5?'lista completa':b.selectedCount===0?'sem adicionais':`${b.selectedCount} adicionais`}`;
-    $('#metric-optional').textContent = money(OPTIONAL_BLOCKS.filter(o=>optionalFor(o.key)).reduce((sum,o)=>sum+o[state.scenario],0));
+    $('#metric-optional').textContent = money(optionalGroups().filter(o=>optionalFor(o.key)).reduce((sum,o)=>sum+o.items.reduce((subtotal,item)=>subtotal+(itemPrice(item)||0),0),0));
     $('#pending-count').textContent = state.suggestions.filter(s=>s.status==='pending').length;
     $('#vote-pending-small').textContent = state.suggestions.filter(s=>s.status==='pending').length;
     $('#vote-approved-small').textContent = state.suggestions.filter(s=>s.status==='approved').length;
@@ -876,25 +882,24 @@
     $('#last-updated').textContent = state.cloud ? 'Atualizado em tempo real para o grupo' : 'Valores do relatório consolidado';
   }
   function renderOptionalList() {
-    $('#optional-list').innerHTML = OPTIONAL_BLOCKS.map(block => {
+    const groups = optionalGroups();
+    $('#optional-list').innerHTML = groups.map(block => {
       const selected = optionalFor(block.key);
-      return `<div class="optional-row"><button class="toggle ${selected?'on':''}" data-toggle-optional="${block.key}" aria-label="${selected?'Remover':'Incluir'} ${safe(block.name)}" aria-pressed="${selected}"></button><div class="optional-info"><b>${safe(block.name)}</b><small>${safe(block.quantity)} · ${safe(block.detail)}</small></div><span class="optional-cost">${money(block[state.scenario])}</span></div>`;
-    }).join('');
+      const total = block.items.reduce((sum,item)=>sum+(itemPrice(item)||0),0);
+      return '<div class="optional-row"><button class="toggle '+(selected?'on':'')+'" data-toggle-optional="'+safe(block.key)+'" aria-label="'+(selected?'Remover':'Incluir')+' '+safe(block.name)+'" aria-pressed="'+selected+'"></button><div class="optional-info"><b>'+safe(block.name)+'</b><small>'+safe(block.detail)+'</small></div><span class="optional-cost">'+money(total)+'</span></div>';
+    }).join('') || '<div class="empty-state">Nenhum adicional opcional cadastrado.</div>';
   }
 
   function renderBudget() {
     const b = budgetParts();
     $$('.scenario-card').forEach(el => el.classList.toggle('selected',el.dataset.scenario===state.scenario));
     $('#essential-total').textContent = money(b.essential);
-    $('#selected-optional-label').textContent = `${b.selectedCount} de 5 blocos incluídos`;
+    $('#selected-optional-label').textContent = b.selectedCount + ' de ' + optionalGroups().length + ' blocos incluídos';
     $('#selected-optional-total').textContent = `+ ${money(b.optional)}`;
     $('#budget-total').textContent = money(b.total);
     $('#budget-per-person').textContent = `${money(b.perPerson)} por pessoa`;
     $('#optional-impact-value').innerHTML = `+ ${money(b.optional/12)} <small>/ pessoa</small>`;
-    $('#optional-list').innerHTML = OPTIONAL_BLOCKS.map(block => {
-      const selected = optionalFor(block.key);
-      return `<div class="optional-row"><button class="toggle ${selected?'on':''}" data-toggle-optional="${block.key}" aria-label="${selected?'Remover':'Incluir'} ${safe(block.name)}" aria-pressed="${selected}"></button><div class="optional-info"><b>${safe(block.name)}</b><small>${safe(block.quantity)} · ${safe(block.detail)}</small></div><span class="optional-cost">${money(block[state.scenario])}</span></div>`;
-    }).join('');
+    renderOptionalList();
   }
   function isChecked(item) {
     if (item.already_acquired) return true;
