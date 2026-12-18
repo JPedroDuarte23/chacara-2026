@@ -1379,3 +1379,42 @@ body { background:var(--p-ice); color:var(--p-ocean); }
     margin-bottom: 14px;
   }
 }
+
+
+/* Accessibility: consistent neutral foregrounds; turquoise/mint are never text colors. */
+:root { --ink:#123B4A; --muted:#123B4A; --green:#123B4A; --green-2:#123B4A; --filter-ink:#123B4A; }
+:root[data-theme="dark"] {
+  --ink:#F5F5F5; --muted:#F5F5F5; --green:#F5F5F5; --green-2:#F5F5F5;
+  --filter-ink:#F5F5F5; --line:rgba(245,245,245,.28);
+}
+body, body * { color:#123B4A !important; }
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] body * { color:#F5F5F5 !important; }
+body svg { color:inherit !important; }
+body svg :is(path,line,polyline,polygon,rect,circle) { stroke:currentColor; }
+.filter-chip.active,:root[data-theme="dark"] .filter-chip.active { color:#123B4A !important; }
+:root[data-theme="dark"] .metric-card.metric-main {
+  background:#123B4A !important; border-color:rgba(245,245,245,.32) !important;
+}
+:root[data-theme="dark"] .mobile-menu {
+  color:#F5F5F5 !important; background:rgba(245,245,245,.12) !important;
+  border-color:rgba(245,245,245,.35) !important;
+}
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .metric-card:not(.metric-main),
+:root[data-theme="dark"] .shopping-item,
+:root[data-theme="dark"] .meal-day,
+:root[data-theme="dark"] .vote-summary-card,
+:root[data-theme="dark"] .suggestion-card,
+:root[data-theme="dark"] .expense-card,
+:root[data-theme="dark"] .expense-summary-card,
+:root[data-theme="dark"] .scenario-card,
+:root[data-theme="dark"] .report-detail,
+:root[data-theme="dark"] .modal {
+  background:#1B4654 !important; border-color:rgba(245,245,245,.24) !important;
+}
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background:#123B4A !important; border-color:rgba(245,245,245,.38) !important;
+}
