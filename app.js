@@ -694,7 +694,7 @@
   }
   function showModal(name) { $(`#${name}`).hidden = false; }
   function closeModals(forceProfileSetup = false) {
-    $('.modal-backdrop').forEach(m => {
+    $$('.modal-backdrop').forEach(m => {
       if (m.id !== 'profile-setup-modal' || forceProfileSetup) m.hidden = true;
     });
   }
@@ -984,7 +984,7 @@
 
   function renderBudget() {
     const b = budgetParts();
-    $$('.scenario-card').forEach(el => el.classList.toggle('selected',el.dataset.scenario===state.scenario));
+    $$$('.scenario-card').forEach(el => el.classList.toggle('selected',el.dataset.scenario===state.scenario));
     $('#essential-total').textContent = money(b.essential);
     $('#selected-optional-label').textContent = b.selectedCount + ' de ' + optionalGroups().length + ' blocos incluídos';
     $('#selected-optional-total').textContent = `+ ${money(b.optional)}`;
@@ -1059,7 +1059,7 @@
     const approved=suggestions.filter(s=>s.status==='approved').length;
     const rejected=suggestions.filter(s=>s.status==='rejected').length;
     $('#vote-summary-grid').innerHTML = `<div class="vote-summary-card"><span>Em votação</span><b>${pending}</b></div><div class="vote-summary-card"><span>Aprovadas</span><b>${approved}</b></div><div class="vote-summary-card"><span>Participantes</span><b>${Math.max(1,state.members.length)}</b></div>`;
-    $$('.vote-tab').forEach(el=>el.classList.toggle('active',el.dataset.voteFilter===state.voteFilter));
+    $$$('.vote-tab').forEach(el=>el.classList.toggle('active',el.dataset.voteFilter===state.voteFilter));
     const shown=suggestions.filter(s=>state.voteFilter==='all'||s.status===state.voteFilter);
     $('#suggestions-list').innerHTML=shown.length?shown.map(s=>{
       const tally=countVotes(s.id); const status=s.status||'pending';
@@ -1320,8 +1320,8 @@
   function switchView(view, options={}){
     state.view=view;
     if (options.category) state.category=options.category;
-    $$('.view-panel').forEach(el=>el.classList.toggle('active',el.id===`view-${view}`));
-    $$('.nav-link').forEach(el=>el.classList.toggle('active',el.dataset.view===view));
+    $$$('.view-panel').forEach(el=>el.classList.toggle('active',el.id===`view-${view}`));
+    $$$('.nav-link').forEach(el=>el.classList.toggle('active',el.dataset.view===view));
     if (view==='shopping') renderShopping();
     $('.main-nav').classList.remove('open');
     window.scrollTo({top:0,behavior:'smooth'});
@@ -1413,8 +1413,8 @@
   }
 
   // Eventos
-  $$('.nav-link').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.view)));
-  $$('[data-go]').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.go,{category:el.dataset.categoryGo||undefined})));
+  $$$('.nav-link').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.view)));
+  $$$('[data-go]').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.go,{category:el.dataset.categoryGo||undefined})));
   $('#add-expense-button').addEventListener('click',openExpenseModal);
   $('#expense-form').addEventListener('submit',e=>{e.preventDefault();submitExpense(e.currentTarget);});
   $('#expense-list').addEventListener('click',e=>{const btn=e.target.closest('[data-delete-expense]');if(btn)deleteExpense(btn.dataset.deleteExpense);});
@@ -1472,16 +1472,16 @@
   $('#google-login-from-name')?.addEventListener('click',signInWithGoogle);
 
   $('#mobile-menu').addEventListener('click',()=>$('.main-nav').classList.toggle('open'));
-  $('[data-close-modal]').forEach(el=>el.addEventListener('click',()=>{
+  $$('[data-close-modal]').forEach(el=>el.addEventListener('click',()=>{
     const modal=el.closest('.modal-backdrop');
     if(modal&&modal.id!=='profile-setup-modal') modal.hidden=true;
   }));
-  $('.modal-backdrop').forEach(el=>el.addEventListener('click',e=>{
+  $$('.modal-backdrop').forEach(el=>el.addEventListener('click',e=>{
     if(e.target===el&&el.id!=='name-modal'&&el.id!=='profile-setup-modal')closeModals();
   }));
 
   async function boot(){
-    $$('.view-panel').forEach(el=>el.classList.remove('active'));
+    $$$('.view-panel').forEach(el=>el.classList.remove('active'));
     $('#view-overview').classList.add('active');
     if(cloudEnabled){
       state.cloud=true;
@@ -1491,7 +1491,7 @@
       loadDemo();setConnection('Modo demonstração');renderAll();
       if(!state.name)showModal('name-modal');
     }
-    $$('.scenario-card').forEach(el=>el.classList.toggle('selected',el.dataset.scenario===state.scenario));
+    $$$('.scenario-card').forEach(el=>el.classList.toggle('selected',el.dataset.scenario===state.scenario));
   }
 
   window.addEventListener('error',e=>console.error('App error:',e.message));
