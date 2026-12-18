@@ -873,7 +873,7 @@
     const b = budgetParts();
     $('#metric-total').textContent = money(b.total);
     $('#metric-person').textContent = money(b.perPerson);
-    $('#metric-scenario-label').textContent = `${SCENARIOS[state.scenario].label} · ${b.selectedCount===5?'lista completa':b.selectedCount===0?'sem adicionais':`${b.selectedCount} adicionais`}`;
+    $('#metric-scenario-label').textContent = `${SCENARIOS[state.scenario].label} · ${b.selectedCount===optionalGroups().length?'lista completa':b.selectedCount===0?'sem adicionais':`${b.selectedCount} adicionais`}`;
     $('#metric-optional').textContent = money(optionalGroups().filter(o=>optionalFor(o.key)).reduce((sum,o)=>sum+o.items.reduce((subtotal,item)=>subtotal+(itemPrice(item)||0),0),0));
     $('#pending-count').textContent = state.suggestions.filter(s=>s.status==='pending').length;
     $('#vote-pending-small').textContent = state.suggestions.filter(s=>s.status==='pending').length;
