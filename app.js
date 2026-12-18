@@ -1241,7 +1241,7 @@
   $('#add-expense-button').addEventListener('click',openExpenseModal);
   $('#expense-form').addEventListener('submit',e=>{e.preventDefault();submitExpense(e.currentTarget);});
   $('#expense-list').addEventListener('click',e=>{const btn=e.target.closest('[data-delete-expense]');if(btn)deleteExpense(btn.dataset.deleteExpense);});
-  $('#scenario-grid').addEventListener('click',e=>{const btn=e.target.closest('[data-scenario]');if(!btn)return;state.scenario=btn.dataset.scenario;renderBudget();renderOptionalList();renderMetrics();renderShopping();});
+  $('#scenario-grid').addEventListener('click',e=>{const btn=e.target.closest('[data-scenario]');if(!btn)return;state.scenario=btn.dataset.scenario;renderBudget();renderOptionalList();renderMetrics();renderShopping();renderMeatSummary();});
   $('#optional-list').addEventListener('click',e=>{const btn=e.target.closest('[data-toggle-optional]');if(!btn)return;const key=btn.dataset.toggleOptional;state.optionalSelected[key]=!optionalFor(key);renderBudget();renderOptionalList();renderMetrics();});
   $('#item-search').addEventListener('input',e=>{state.search=e.target.value;renderShopping();});
   $('#category-filters').addEventListener('click',e=>{const btn=e.target.closest('[data-category]');if(!btn)return;state.category=btn.dataset.category;renderShopping();});
