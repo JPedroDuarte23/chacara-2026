@@ -15,6 +15,14 @@ $$;
 revoke all on function public.is_registered_user() from public, anon;
 grant execute on function public.is_registered_user() to authenticated;
 
+-- Visitantes podem criar seu vínculo inicial para entrar e consultar o grupo,
+-- mas não podem alterar o próprio perfil depois de entrar.
+drop policy if exists "users can update their own membership" on public.group_members;
+create policy "users can update their own membership" on public.group_members
+  for update to authenticated
+  using (public.is_registered_user() and (select auth.uid()) = user_id)
+  with check (public.is_registered_user() and (select auth.uid()) = user_id);
+
 -- O catálogo oficial continua sendo editável somente pelo organizador,
 -- mas a conta do organizador precisa ser permanente.
 drop policy if exists "owner can insert items" on public.items;
