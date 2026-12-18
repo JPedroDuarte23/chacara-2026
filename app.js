@@ -654,8 +654,18 @@
     if (authField) authField.value = '';
   }
 
+  function normalizeInviteToken(value) {
+    const raw = String(value || '').trim();
+    if (/^[a-f0-9]{64}$/i.test(raw)) return raw;
+    try {
+      const parsed = new URL(raw);
+      const token = parsed.searchParams.get('invite') || '';
+      return /^[a-f0-9]{64}$/i.test(token) ? token : '';
+    } catch (_) { return ''; }
+  }
+
   function setPendingInvite(token) {
-    state.pendingInvite = String(token || '').trim();
+    state.pendingInvite = normalizeInviteToken(token);
     if (state.pendingInvite) sessionStorage.setItem(INVITE_STORAGE_KEY, state.pendingInvite);
     else sessionStorage.removeItem(INVITE_STORAGE_KEY);
   }
@@ -819,7 +829,7 @@
 
   async function redeemInvite(displayName, token) {
     const cleanName = String(displayName || '').trim();
-    const cleanToken = String(token || '').trim();
+    const cleanToken = normalizeInviteToken(token);
     if (!cleanName || cleanName.length > 28) throw new Error('Informe um apelido com até 28 caracteres.');
     if (!/^[a-f0-9]{64}$/i.test(cleanToken)) throw new Error('Cole um link ou código de convite válido.');
     const {error} = await client.rpc('redeem_group_invite', {
@@ -840,7 +850,7 @@
           if (error) throw error;
           state.user = data.user;
         }
-        const token = ($('#invite-code')?.value || state.pendingInvite || '').trim();
+        const token = normalizeInviteToken($('#invite-code')?.value || state.pendingInvite || '');
         if (token) setPendingInvite(token);
 
         let group = state.group;
@@ -1383,7 +1393,7 @@
   async function signInWithGoogle() {
     if (!client) { showToast('Autenticação indisponível no modo demonstração.'); return; }
     try {
-      const token = ($('#invite-code')?.value || $('#auth-invite-code')?.value || state.pendingInvite || '').trim();
+      const token = normalizeInviteToken($('#invite-code')?.value || $('#auth-invite-code')?.value || state.pendingInvite || '');
       if (token) setPendingInvite(token);
       const displayName = $('#display-name')?.value.trim() || $('#auth-display-name')?.value.trim() || '';
       if (displayName) sessionStorage.setItem(DISPLAY_STORAGE_KEY, displayName);
@@ -1456,7 +1466,7 @@
   $('#new-suggestion-from-list').addEventListener('click',()=>openSuggestion('add'));
   $('#vote-tabs').addEventListener('click',e=>{const btn=e.target.closest('[data-vote-filter]');if(!btn)return;state.voteFilter=btn.dataset.voteFilter;renderVotes();});
   $('#share-button').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);showToast('Link copiado. Envie para o grupo!');}catch(_){showToast(location.href);}});
-  $('#profile-button').addEventListener('click',()=>{renderProfile();showModal('profile-modal');});
+  $('#profile-button').addEventListener('click',()=>{renderProfile();showModal('profile-modal');if(isOwner())loadGroupInvites();});
   $('#profile-modal').addEventListener('click',e=>{
     if(e.target.id==='claim-owner-button')claimOwner();
     if(e.target.id==='upgrade-account-button'){setAuthMode('signup');$('#auth-form').reset();showModal('auth-modal');}
@@ -1495,7 +1505,7 @@
     if(cloudEnabled){
       state.cloud=true;
       try{await startCloud();}
-      catch(error){console.error('Falha ao conectar ao Supabase:',error);state.cloud=false;loadDemo();setConnection('Falha na conexão');renderAll();showModal('name-modal');}
+      catch(error){console.error('Falha ao conectar ao Supabase:',error);state.cloud=true;setConnection('Falha na conexão');renderProfile();showToast(error.message || 'Não foi possível conectar ao grupo.');showModal('name-modal');}
     }else{
       loadDemo();setConnection('Modo demonstração');renderAll();
       if(!state.name)showModal('name-modal');
