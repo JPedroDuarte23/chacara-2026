@@ -508,3 +508,17 @@ body :where(.section-heading h2, .panel-heading h3, .page-heading h1) {
   .expense-card-meta{font-size:13px;gap:6px 9px}
   .expense-delete{padding:7px 8px;font-size:12px}
 }
+
+
+/* RBAC: estados somente leitura e marcadores roxos para adicionais. */
+.button[hidden], [hidden] { display: none !important; }
+.yellow-dot { background:#8b5cf6; box-shadow:0 0 0 5px #eee7ff; }
+.meal-tag.optional { background:#eee7ff; color:#5b35a6; }
+.meal-tag.optional .optional-dot { color:#8b5cf6; font-size:.8em; }
+.status-pending { background:#eee7ff; color:#5b35a6; }
+.visitor-readonly-note { margin:10px 0 0; color:#6b5a8c; font-size:13px; }
+:root[data-theme="dark"] .yellow-dot { background:#b69aff; box-shadow:0 0 0 5px #382b50; }
+:root[data-theme="dark"] .meal-tag.optional { background:#382b50; color:#e1d5ff; }
+:root[data-theme="dark"] .meal-tag.optional .optional-dot { color:#c4aaff; }
+:root[data-theme="dark"] .status-pending { background:#382b50; color:#e1d5ff; }
+:root[data-theme="dark"] .visitor-readonly-note { color:#c4aaff; }
