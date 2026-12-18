@@ -1059,3 +1059,191 @@ body { background:var(--paper); color:var(--ink); }
   outline-color:rgba(91,207,194,.42);
 }
 
+/* FINAL SITE-WIDE PALETTE — six coordinated beach / New Year colors */
+:root {
+  --p-ocean:#123B4A;   /* deep ocean */
+  --p-teal:#167C80;    /* tropical sea */
+  --p-mint:#55B8A6;    /* sea foam */
+  --p-sand:#F4E7C5;    /* warm sand */
+  --p-coral:#F2A07B;   /* sunset */
+  --p-sun:#F4C95D;     /* summer sun */
+
+  --ink:var(--p-ocean);
+  --muted:rgba(18,59,74,.68);
+  --soft:rgba(244,231,197,.48);
+  --paper:var(--p-sand);
+  --green:var(--p-ocean);
+  --green-2:var(--p-teal);
+  --lime:var(--p-sun);
+  --line:rgba(18,59,74,.16);
+  --gold:var(--p-sun);
+  --gold-soft:rgba(244,201,93,.22);
+  --red:var(--p-coral);
+}
+
+/* Light theme: sand surfaces, ocean text, and restrained accents */
+body { background:var(--p-sand); color:var(--p-ocean); }
+.ambient-one,.ambient-two { background:var(--p-mint); opacity:.14; }
+.topbar { background:rgba(244,231,197,.94); border-color:rgba(18,59,74,.16); }
+.brand-mark,.button-dark,.metric-main,.toast { background:var(--p-ocean); color:var(--p-sand); }
+.brand-mark { color:var(--p-sun); }
+.button-dark:hover { background:var(--p-teal); }
+.button-outline,.panel,.metric-card,.shopping-item,.meal-day,.vote-summary-card,
+.suggestion-card,.expense-card,.report-detail,.modal {
+  background:rgba(244,231,197,.72);
+  border-color:rgba(18,59,74,.16);
+  color:var(--p-ocean);
+}
+.nav-link { color:rgba(18,59,74,.72); }
+.nav-link:hover,.nav-link.active { background:rgba(85,184,166,.22); color:var(--p-ocean); }
+.nav-count,.yellow-dot,.status-pending,.meal-tag.optional {
+  background:rgba(244,201,93,.35); color:var(--p-ocean);
+}
+.connection-pill,.last-updated,.metric-top,.metric-foot,.panel-intro,
+.page-heading p,.item-meta,.meal-day-content p,.suggestion-card p,
+.suggestion-meta,.vote-count,.footer,.source-note,.budget-footnote,
+.optional-info small,.meat-total small,.composition-item small {
+  color:rgba(18,59,74,.66);
+}
+.hero h1,.hero h1 em,.section-kicker,.eyebrow,.meal-date,.meal-day-date strong,
+.optional-impact strong,.budget-total>strong,.shopping-summary strong,
+.stock-highlight strong,.savings-total strong,.text-button,.vote-tab.active {
+  color:var(--p-teal);
+}
+.hero-art { background:linear-gradient(135deg,rgba(85,184,166,.28),rgba(244,201,93,.32)); }
+.sun { background:var(--p-sun); }
+.hill-back { background:var(--p-mint); }
+.hill-front { background:var(--p-teal); }
+.spark { color:var(--p-sand); }
+.hero-note { background:rgba(244,231,197,.94); border-color:rgba(18,59,74,.16); }
+.hero-note>span,.vote-icon,.meta-icon { color:var(--p-teal); }
+.metric-main { border-color:var(--p-ocean); }
+.metric-main .metric-top,.metric-main .metric-foot { color:var(--p-sand); }
+.metric-main .metric-symbol,.metric-trend { color:var(--p-sun); }
+.subtle-tag,.vote-icon,.modal-icon,.details-plus {
+  background:rgba(85,184,166,.2); color:var(--p-teal);
+}
+.scenario-card { background:rgba(244,231,197,.46); border-color:rgba(18,59,74,.16); }
+.scenario-card.selected { background:rgba(85,184,166,.24); border-color:var(--p-teal); box-shadow:inset 0 0 0 1px var(--p-teal); }
+.scenario-card small,.meat-bottom b,.premise-grid b { color:var(--p-teal); }
+.budget-total,.shopping-summary,.savings-total,.stock-grid>div {
+  background:rgba(85,184,166,.2); border-color:rgba(22,124,128,.24);
+}
+.toggle.on,.check-box.checked,.progress-track span { background:var(--p-teal); border-color:var(--p-teal); }
+.toggle { background:rgba(18,59,74,.2); }
+.yellow-dot,.item-badge { background:rgba(244,201,93,.35); color:var(--p-ocean); }
+.legend-dot.beef,.composition-track span { background:var(--p-coral); }
+.legend-dot.poultry,.composition-item:nth-child(2) .composition-track span { background:var(--p-sun); }
+.legend-dot.pork,.composition-item:nth-child(3) .composition-track span { background:var(--p-mint); }
+.composition-track,.progress-track { background:rgba(18,59,74,.12); }
+.shopping-item.checked { background:rgba(85,184,166,.16); border-color:rgba(22,124,128,.3); }
+.shopping-item.checked .item-name { color:var(--p-teal); }
+.filter-chip,.filter-chip:not(.active) {
+  background:rgba(18,59,74,.06); border-color:rgba(18,59,74,.18);
+  color:rgba(18,59,74,.78); box-shadow:none;
+}
+.filter-chip:not(.active):hover { background:rgba(85,184,166,.16); border-color:var(--p-mint); color:var(--p-ocean); }
+.filter-chip.active { background:var(--p-teal); border-color:var(--p-teal); color:var(--p-sand); box-shadow:0 2px 8px rgba(18,59,74,.16); }
+.meal-tag,.status-approved,.vote-button.active,.approve-button {
+  background:rgba(85,184,166,.22); color:var(--p-ocean); border-color:rgba(22,124,128,.28);
+}
+.status-rejected,.vote-button.negative.active,.reject-button,.expense-category.alcohol {
+  background:rgba(242,160,123,.28); color:var(--p-ocean); border-color:rgba(242,160,123,.55);
+}
+.status-pending { background:rgba(244,201,93,.34); color:var(--p-ocean); }
+.vote-button,.button-outline { color:var(--p-ocean); }
+.vote-button.active { border-color:var(--p-teal); }
+.vote-button.negative.active { border-color:var(--p-coral); }
+.approve-button,.reject-button { border:1px solid transparent; }
+.expense-summary-card:nth-child(1),.expense-category.common { background:rgba(85,184,166,.22); color:var(--p-ocean); border-color:rgba(22,124,128,.26); }
+.expense-summary-card:nth-child(1) span,.expense-summary-card:nth-child(1) small,
+.expense-summary-card:nth-child(1) strong { color:var(--p-ocean); }
+.expense-summary-card:nth-child(2) { background:rgba(242,160,123,.25); border-color:rgba(242,160,123,.5); }
+.expense-summary-card:nth-child(2) span,.expense-summary-card:nth-child(2) small,
+.expense-summary-card:nth-child(2) strong { color:var(--p-ocean); }
+.expense-summary-card.expense-summary-total { background:var(--p-ocean); border-color:var(--p-ocean); }
+.expense-summary-card.expense-summary-total span,.expense-summary-card.expense-summary-total small { color:var(--p-sand); }
+.expense-summary-card.expense-summary-total strong { color:var(--p-sun); }
+.expense-card-head>strong { color:var(--p-teal); }
+.expense-rate-note { background:rgba(85,184,166,.18); border-color:rgba(22,124,128,.25); color:var(--p-ocean); }
+.expense-delete { border-color:rgba(242,160,123,.55); color:var(--p-ocean); }
+.expense-delete:hover { background:rgba(242,160,123,.28); border-color:var(--p-coral); }
+.search-field,.modal input,.modal select,.modal textarea { background:rgba(244,231,197,.5); border-color:rgba(18,59,74,.2); color:var(--p-ocean); }
+.modal input:focus,.modal select:focus,.modal textarea:focus { border-color:var(--p-teal); box-shadow:0 0 0 3px rgba(85,184,166,.2); }
+.modal-backdrop { background:rgba(18,59,74,.62); }
+.admin-tools { background:rgba(85,184,166,.18); }
+.report-detail summary small,.savings-list span,.premise-grid p,.stock-grid p { color:rgba(18,59,74,.68); }
+.savings-list b { color:var(--p-teal); }
+.comment-form button { background:rgba(85,184,166,.22); color:var(--p-ocean); }
+.footer-brand { color:var(--p-ocean); }
+:root[data-theme="dark"] {
+  --ink:var(--p-sand);
+  --muted:rgba(244,231,197,.72);
+  --soft:rgba(18,59,74,.5);
+  --paper:var(--p-ocean);
+  --green:var(--p-teal);
+  --green-2:var(--p-mint);
+  --lime:var(--p-sun);
+  --line:rgba(244,231,197,.2);
+  --gold:var(--p-sun);
+  --gold-soft:rgba(244,201,93,.18);
+  --red:var(--p-coral);
+}
+:root[data-theme="dark"] body { background:var(--p-ocean); color:var(--p-sand); }
+:root[data-theme="dark"] .topbar { background:rgba(18,59,74,.96); border-color:rgba(244,231,197,.18); }
+:root[data-theme="dark"] .brand-mark,:root[data-theme="dark"] .footer-brand .brand-mark { background:var(--p-teal); color:var(--p-sun); }
+:root[data-theme="dark"] .nav-link { color:rgba(244,231,197,.78); }
+:root[data-theme="dark"] .nav-link:hover,:root[data-theme="dark"] .nav-link.active { background:rgba(85,184,166,.2); color:var(--p-sand); }
+:root[data-theme="dark"] .panel,:root[data-theme="dark"] .metric-card,
+:root[data-theme="dark"] .shopping-item,:root[data-theme="dark"] .meal-day,
+:root[data-theme="dark"] .vote-summary-card,:root[data-theme="dark"] .suggestion-card,
+:root[data-theme="dark"] .expense-card,:root[data-theme="dark"] .expense-summary-card,
+:root[data-theme="dark"] .modal,:root[data-theme="dark"] .button-outline,
+:root[data-theme="dark"] .report-detail {
+  background:rgba(244,231,197,.08); color:var(--p-sand); border-color:rgba(244,231,197,.2);
+}
+:root[data-theme="dark"] .metric-main,:root[data-theme="dark"] .button-dark,
+:root[data-theme="dark"] .toast { background:var(--p-teal); color:var(--p-sand); border-color:var(--p-teal); }
+:root[data-theme="dark"] .hero h1,:root[data-theme="dark"] .hero h1 em,
+:root[data-theme="dark"] .section-heading h2,:root[data-theme="dark"] .panel-heading h3 { color:var(--p-sand); }
+:root[data-theme="dark"] .hero-copy>p,:root[data-theme="dark"] .hero-meta,
+:root[data-theme="dark"] .panel-intro,:root[data-theme="dark"] .page-heading p,
+:root[data-theme="dark"] .metric-top,:root[data-theme="dark"] .metric-foot,
+:root[data-theme="dark"] .item-meta,:root[data-theme="dark"] .meal-day-content p,
+:root[data-theme="dark"] .suggestion-card p,:root[data-theme="dark"] .suggestion-meta,
+:root[data-theme="dark"] .footer { color:rgba(244,231,197,.72); }
+:root[data-theme="dark"] .filter-chip,:root[data-theme="dark"] .filter-chip:not(.active) {
+  background:rgba(244,231,197,.1); border-color:rgba(244,231,197,.22); color:var(--p-sand);
+}
+:root[data-theme="dark"] .filter-chip:not(.active):hover { background:rgba(85,184,166,.2); border-color:var(--p-mint); }
+:root[data-theme="dark"] .filter-chip.active { background:var(--p-mint); border-color:var(--p-mint); color:var(--p-ocean); }
+:root[data-theme="dark"] .scenario-card { background:rgba(244,231,197,.08); color:var(--p-sand); border-color:rgba(244,231,197,.2); }
+:root[data-theme="dark"] .scenario-card.selected { background:rgba(85,184,166,.2); border-color:var(--p-mint); }
+:root[data-theme="dark"] .scenario-card small,:root[data-theme="dark"] .budget-total>strong,
+:root[data-theme="dark"] .shopping-summary strong,:root[data-theme="dark"] .expense-card-head>strong { color:var(--p-mint); }
+:root[data-theme="dark"] .budget-total,:root[data-theme="dark"] .shopping-summary,
+:root[data-theme="dark"] .savings-total,:root[data-theme="dark"] .stock-grid>div,
+:root[data-theme="dark"] .admin-tools { background:rgba(85,184,166,.16); border-color:rgba(85,184,166,.25); }
+:root[data-theme="dark"] .shopping-item.checked { background:rgba(85,184,166,.15); }
+:root[data-theme="dark"] .shopping-item.checked .item-name { color:var(--p-mint); }
+:root[data-theme="dark"] .status-approved,:root[data-theme="dark"] .vote-button.active,
+:root[data-theme="dark"] .approve-button,:root[data-theme="dark"] .meal-tag { background:rgba(85,184,166,.2); color:var(--p-sand); border-color:rgba(85,184,166,.35); }
+:root[data-theme="dark"] .status-pending { background:rgba(244,201,93,.2); color:var(--p-sand); }
+:root[data-theme="dark"] .status-rejected,:root[data-theme="dark"] .vote-button.negative.active,
+:root[data-theme="dark"] .reject-button,:root[data-theme="dark"] .expense-category.alcohol { background:rgba(242,160,123,.2); color:var(--p-sand); border-color:rgba(242,160,123,.4); }
+:root[data-theme="dark"] .expense-summary-card:nth-child(1),:root[data-theme="dark"] .expense-category.common { background:rgba(85,184,166,.18); color:var(--p-sand); }
+:root[data-theme="dark"] .expense-summary-card:nth-child(1) span,:root[data-theme="dark"] .expense-summary-card:nth-child(1) small,:root[data-theme="dark"] .expense-summary-card:nth-child(1) strong { color:var(--p-sand); }
+:root[data-theme="dark"] .expense-summary-card:nth-child(2) { background:rgba(242,160,123,.18); }
+:root[data-theme="dark"] .expense-summary-card:nth-child(2) span,:root[data-theme="dark"] .expense-summary-card:nth-child(2) small,:root[data-theme="dark"] .expense-summary-card:nth-child(2) strong { color:var(--p-sand); }
+:root[data-theme="dark"] .expense-summary-card.expense-summary-total { background:var(--p-teal); border-color:var(--p-teal); }
+:root[data-theme="dark"] .expense-summary-card.expense-summary-total strong { color:var(--p-sun); }
+:root[data-theme="dark"] .expense-rate-note { background:rgba(85,184,166,.16); color:var(--p-sand); border-color:rgba(85,184,166,.28); }
+:root[data-theme="dark"] .search-field,:root[data-theme="dark"] .modal input,
+:root[data-theme="dark"] .modal select,:root[data-theme="dark"] .modal textarea {
+  background:rgba(244,231,197,.08); border-color:rgba(244,231,197,.22); color:var(--p-sand);
+}
+:root[data-theme="dark"] .hero-note { background:rgba(18,59,74,.94); color:var(--p-sand); border-color:rgba(244,231,197,.2); }
+:root[data-theme="dark"] .hero-note small,:root[data-theme="dark"] .report-detail summary small { color:rgba(244,231,197,.72); }
+:root[data-theme="dark"] .meal-tag.optional { background:rgba(244,201,93,.2); color:var(--p-sand); }
+:root[data-theme="dark"] .expense-delete { background:rgba(242,160,123,.12); color:var(--p-sand); border-color:rgba(242,160,123,.4); }
+
