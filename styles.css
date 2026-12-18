@@ -1247,3 +1247,25 @@ body { background:var(--p-ice); color:var(--p-ocean); }
 :root[data-theme="dark"] .meal-tag.optional { background:rgba(244,201,93,0.2); color:var(--p-ice); }
 :root[data-theme="dark"] .expense-delete { background:rgba(242,160,123,0.12); color:var(--p-ice); border-color:rgba(242,160,123,0.4); }
 
+
+
+/* Final contrast correction: featured scenario budget metric */
+.metric-card.metric-main {
+  background:#123B4A !important;
+  color:#F5F5F5 !important;
+  border:1px solid #123B4A !important;
+  box-shadow:0 12px 28px rgba(18,59,74,.16);
+}
+.metric-card.metric-main .metric-top,
+.metric-card.metric-main .metric-foot,
+.metric-card.metric-main .metric-value {
+  color:#F5F5F5 !important;
+}
+.metric-card.metric-main .metric-symbol,
+.metric-card.metric-main .metric-trend {
+  color:#F4C95D !important;
+}
+.metric-card.metric-main .metric-trend {
+  background:rgba(245,245,245,.12);
+  border-color:rgba(245,245,245,.12);
+}
