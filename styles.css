@@ -624,3 +624,8 @@ body :where(.section-heading h2, .panel-heading h3, .page-heading h1) {
 :root[data-theme="dark"] .brand-mark,
 :root[data-theme="dark"] .button-dark { background:#7650bd; }
 :root[data-theme="dark"] .button-dark:hover { background:#8b65d2; }
+
+/* Shopping search: readable size on desktop and mobile */
+.search-field { min-height:48px; }
+.search-field input { font: 16px 'DM Sans', sans-serif !important; }
+.search-field input::placeholder { font-size:16px; }
