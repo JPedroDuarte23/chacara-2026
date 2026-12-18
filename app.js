@@ -1472,7 +1472,10 @@
   $('#google-login-from-name')?.addEventListener('click',signInWithGoogle);
 
   $('#mobile-menu').addEventListener('click',()=>$('.main-nav').classList.toggle('open'));
-  $$('[data-close-modal]').forEach(el=>el.addEventListener('click',closeModals));
+  $('[data-close-modal]').forEach(el=>el.addEventListener('click',()=>{
+    const modal=el.closest('.modal-backdrop');
+    if(modal&&modal.id!=='profile-setup-modal') modal.hidden=true;
+  }));
   $('.modal-backdrop').forEach(el=>el.addEventListener('click',e=>{
     if(e.target===el&&el.id!=='name-modal'&&el.id!=='profile-setup-modal')closeModals();
   }));
