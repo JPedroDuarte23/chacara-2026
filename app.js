@@ -1230,6 +1230,7 @@
     const currentQuantity=$('#suggestion-current-quantity');
     const priceField=$('#suggestion-price-field');
     const priceHint=$('#suggestion-price-hint');
+    const priceHintText=$('#suggestion-price-hint small');
     const priceInput=$('#suggestion-price');
     const priceLabel=$('#suggestion-price-label');
     const currentPrice=$('#suggestion-current-price');
@@ -1282,7 +1283,7 @@
     currentPrice.textContent=quantityMode&&target
       ?`Preço atual no cenário base: ${money(itemPrice(target,'base'))}`
       :'';
-    priceHint.textContent=quantityMode
+    priceHintText.textContent=quantityMode
       ?'Informe o valor total para a nova quantidade, e não o preço por unidade.'
       :'Informe o valor total estimado do item. Deixe em branco para manter o preço atual.';
     if(refreshTitle&&quantityMode) priceInput.value='';
