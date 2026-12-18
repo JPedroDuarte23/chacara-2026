@@ -629,3 +629,22 @@ body :where(.section-heading h2, .panel-heading h3, .page-heading h1) {
 .search-field { min-height:48px; }
 .search-field input { font: 16px 'DM Sans', sans-serif !important; }
 .search-field input::placeholder { font-size:16px; }
+
+/* Shopping toolbar: search on its own row, filters below */
+.shopping-toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.shopping-toolbar .search-field {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  flex: none;
+}
+.shopping-toolbar .filter-chips {
+  width: 100%;
+  min-width: 0;
+}
