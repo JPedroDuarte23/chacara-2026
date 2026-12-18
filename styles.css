@@ -1880,3 +1880,19 @@ body { background:var(--p-ice); color:var(--p-ocean); }
 :root[data-theme="dark"] .mobile-menu .ui-icon { color:currentColor; }
 :root[data-theme="dark"] .brand-mark svg { color:var(--p-sun); }
 :root[data-theme="dark"] .modal-icon svg { color:var(--p-ice); }
+
+
+/* Final specificity guard for the featured budget card and standalone icons. */
+:root[data-theme="dark"] .metric-card.metric-main {
+  background:var(--p-sun) !important;
+  color:var(--p-ocean) !important;
+  border-color:var(--p-sun) !important;
+}
+:root[data-theme="dark"] .metric-card.metric-main .metric-top,
+:root[data-theme="dark"] .metric-card.metric-main .metric-foot,
+:root[data-theme="dark"] .metric-card.metric-main .metric-value,
+:root[data-theme="dark"] .metric-card.metric-main .metric-symbol,
+:root[data-theme="dark"] .metric-card.metric-main .metric-trend {
+  color:var(--p-ocean) !important;
+}
+:root[data-theme="dark"] .meta-icon { color:var(--p-sun); }
