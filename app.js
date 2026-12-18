@@ -1237,7 +1237,7 @@
 
   // Eventos
   $$('.nav-link').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.view)));
-  $('[data-go]').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.go,{category:el.dataset.categoryGo||undefined})));
+  $$('[data-go]').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.go,{category:el.dataset.categoryGo||undefined})));
   $('#add-expense-button').addEventListener('click',openExpenseModal);
   $('#expense-form').addEventListener('submit',e=>{e.preventDefault();submitExpense(e.currentTarget);});
   $('#expense-list').addEventListener('click',e=>{const btn=e.target.closest('[data-delete-expense]');if(btn)deleteExpense(btn.dataset.deleteExpense);});
