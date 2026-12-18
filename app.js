@@ -798,13 +798,8 @@
         await loadCloudData(); listenForUpdates(); setConnection('Sincronizado',true); renderAll(); return;
       }
     }
-    showProfileSetup(); return;
-    clearPendingInvite();
-    state.name = member.display_name;
-    await loadCloudData();
-    listenForUpdates();
-    setConnection('Sincronizado',true);
-    renderAll();
+    showProfileSetup();
+    return;
   }
 
   async function redeemInvite(displayName, token) {
@@ -1439,7 +1434,7 @@
   $('#profile-button').addEventListener('click',()=>{renderProfile();showModal('profile-modal');if(isOwner())loadGroupInvites();});
   $('#profile-modal').addEventListener('click',e=>{
     if(e.target.id==='claim-owner-button')claimOwner();
-    if(e.target.id==='upgrade-account-button'){setAuthMode('signup');$('#auth-form').reset();showModal('auth-modal');}
+    if(e.target.id==='upgrade-account-button'){setAuthMode('signup');$('#auth-form').reset();closeModals();showModal('auth-modal');}
     if(e.target.id==='refresh-invites-button')loadGroupInvites();
     if(e.target.id==='copy-invite-link'){
       const field=$('#created-invite-link');
