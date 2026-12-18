@@ -704,3 +704,7 @@ body :where(.section-heading h2, .panel-heading h3, .page-heading h1) {
  .check-box {width:23px;height:23px;min-width:23px}
  .check-box.checked::after {width:6px;height:10px}
 }
+
+.metric-symbol {display:inline-flex;align-items:center;justify-content:center;line-height:0}
+.metric-symbol .ui-icon {width:17px;height:17px}
+.metric-main .metric-symbol .ui-icon {width:17px;height:17px}
