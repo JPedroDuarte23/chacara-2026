@@ -1150,10 +1150,12 @@
   }
   async function refreshGroup(){const {data,error}=await client.from('groups').select('*').eq('slug',slug).single();if(error)throw error;state.group=data;}
 
-  function switchView(view){
+  function switchView(view, options={}){
     state.view=view;
-    $$('.view-panel').forEach(el=>el.classList.toggle('active',el.id===`view-${view}`));
-    $$('.nav-link').forEach(el=>el.classList.toggle('active',el.dataset.view===view));
+    if (options.category) state.category=options.category;
+    $('.view-panel').forEach(el=>el.classList.toggle('active',el.id===`view-${view}`));
+    $('.nav-link').forEach(el=>el.classList.toggle('active',el.dataset.view===view));
+    if (view==='shopping') renderShopping();
     $('.main-nav').classList.remove('open');
     window.scrollTo({top:0,behavior:'smooth'});
   }
@@ -1230,7 +1232,7 @@
 
   // Eventos
   $$('.nav-link').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.view)));
-  $$('[data-go]').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.go)));
+  $('[data-go]').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.go,{category:el.dataset.categoryGo||undefined})));
   $('#add-expense-button').addEventListener('click',openExpenseModal);
   $('#expense-form').addEventListener('submit',e=>{e.preventDefault();submitExpense(e.currentTarget);});
   $('#expense-list').addEventListener('click',e=>{const btn=e.target.closest('[data-delete-expense]');if(btn)deleteExpense(btn.dataset.deleteExpense);});
