@@ -1306,3 +1306,31 @@ body { background:var(--p-ice); color:var(--p-ocean); }
     padding:7px 8px;
   }
 }
+
+/* Login flow: simpler choices, accessible text contrast, and clear button spacing */
+.auth-choice-modal .section-kicker,#visitor-modal .section-kicker,#profile-setup-modal .section-kicker,#auth-modal .section-kicker,
+.auth-choice-modal h2,#visitor-modal h2,#profile-setup-modal h2,#auth-modal h2,
+.auth-choice-modal>p,#visitor-modal>p,#profile-setup-modal>p,#auth-modal>p,
+#visitor-modal .field-label,#profile-setup-modal .field-label,#auth-modal .field-label {color:#123B4A!important;}
+.auth-choice-actions{display:flex;flex-direction:column;gap:14px;margin-top:24px;}
+.auth-choice-actions .button{min-height:50px;font-size:15px!important;}
+#visitor-form,#profile-setup-form{display:grid;gap:12px;}
+#visitor-form .field-label,#profile-setup-form .field-label{margin-bottom:-5px;}
+#visitor-modal .text-button,#auth-modal .text-button{color:#123B4A!important;font-size:14px!important;}
+:root[data-theme="dark"] .auth-choice-modal .section-kicker,
+:root[data-theme="dark"] #visitor-modal .section-kicker,
+:root[data-theme="dark"] #profile-setup-modal .section-kicker,
+:root[data-theme="dark"] #auth-modal .section-kicker,
+:root[data-theme="dark"] .auth-choice-modal h2,
+:root[data-theme="dark"] #visitor-modal h2,
+:root[data-theme="dark"] #profile-setup-modal h2,
+:root[data-theme="dark"] #auth-modal h2,
+:root[data-theme="dark"] .auth-choice-modal>p,
+:root[data-theme="dark"] #visitor-modal>p,
+:root[data-theme="dark"] #profile-setup-modal>p,
+:root[data-theme="dark"] #auth-modal>p,
+:root[data-theme="dark"] #visitor-modal .field-label,
+:root[data-theme="dark"] #profile-setup-modal .field-label,
+:root[data-theme="dark"] #auth-modal .field-label,
+:root[data-theme="dark"] #visitor-modal .text-button,
+:root[data-theme="dark"] #auth-modal .text-button{color:#F5F5F5!important;}
