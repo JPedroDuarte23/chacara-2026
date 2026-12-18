@@ -918,10 +918,12 @@
     if(otherKg>0) totals.push({name:'Outros',key:'pork',kg:otherKg});
     const totalKg = meatItems.reduce((sum,item)=>sum+parseKg(item),0);
     const totalPrice = meatItems.reduce((sum,item)=>sum+(itemPrice(item)||0),0);
-    const extras = allActiveItems().filter(item => /churrasco & brasa/i.test(item.category||'') && /p[aã]o de alho/i.test(item.name||''));
+    const extras = allActiveItems().filter(item => /churrasco & brasa/i.test(item.category||'') && /queijo coalho|p[aã]o de alho/i.test(item.name||''));
     const pct = value => totalKg ? value/totalKg*100 : 0;
     const label = value => value.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
     $('#meat-heading').textContent = totalKg ? label(totalKg)+' kg na grelha' : 'Itens do churrasco';
+    const metricMeat=$('#metric-meat-total');
+    if(metricMeat) metricMeat.innerHTML = label(totalKg)+' <small>kg</small>';
     $('#meat-description').textContent = meatItems.length ? 'Composição calculada a partir dos itens ativos da lista de compras.' : 'Nenhuma carne cadastrada na categoria Carnes do Churrasco.';
     $('#meat-total-value').textContent = money(totalPrice);
     const premise=$('#meat-premise');
