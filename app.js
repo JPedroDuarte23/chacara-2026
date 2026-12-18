@@ -908,11 +908,14 @@
       return match ? Number(match[1].replace(',','.')) : 0;
     };
     const groups = [
-      {name:'Bovinos',key:'beef',test:item=>/bovin|picanha|ancho|entrec[oó]te|maminha|fraldinha|baby beef|chorizo|bananinha/i.test(item.name||'')},
-      {name:'Aves',key:'poultry',test:item=>/frango|tulipa|cora[cç][aã]o/i.test(item.name||'')},
-      {name:'Suínos & linguiças',key:'pork',test:item=>/su[ií]n|panceta|lingui[cç]a/i.test(item.name||'')}
+      {name:'Bovinos',key:'beef',test:item=>/bovin|picanha|ancho|entrec[oó]te|maminha|fraldinha|baby beef|chorizo|bananinha|costela|alcatra|cupim|fil[eé]|assado de tira/i.test(item.name||'')},
+      {name:'Aves',key:'poultry',test:item=>/frango|tulipa|cora[cç][aã]o|asa de/i.test(item.name||'')},
+      {name:'Suínos & linguiças',key:'pork',test:item=>/su[ií]n|panceta|lingui[cç]a|pernil|lombo|costelinha|bacon/i.test(item.name||'')}
     ];
-    const totals = groups.map(group=>({...group,kg:meatItems.filter(group.test).reduce((sum,item)=>sum+parseKg(item),0)}));
+    const classified = new Set();
+    const totals = groups.map(group=>{const matched=meatItems.filter(item=>group.test(item));matched.forEach(item=>classified.add(item.id));return {...group,kg:matched.reduce((sum,item)=>sum+parseKg(item),0)};});
+    const otherKg = meatItems.filter(item=>!classified.has(item.id)).reduce((sum,item)=>sum+parseKg(item),0);
+    if(otherKg>0) totals.push({name:'Outros',key:'pork',kg:otherKg});
     const totalKg = totals.reduce((sum,group)=>sum+group.kg,0);
     const totalPrice = meatItems.reduce((sum,item)=>sum+(itemPrice(item)||0),0);
     const extras = allActiveItems().filter(item => /churrasco & brasa/i.test(item.category||'') && /queijo coalho|p[aã]o de alho/i.test(item.name||''));
@@ -921,6 +924,8 @@
     $('#meat-heading').textContent = totalKg ? label(totalKg)+' kg na grelha' : 'Itens do churrasco';
     $('#meat-description').textContent = meatItems.length ? 'Composição calculada a partir dos itens ativos da lista de compras.' : 'Nenhuma carne cadastrada na categoria Carnes do Churrasco.';
     $('#meat-total-value').textContent = money(totalPrice);
+    const premise=$('#meat-premise');
+    if(premise) premise.textContent = label(totalKg)+' kg de carnes em '+meatItems.length+' itens cadastrados: '+totals.filter(group=>group.kg>0).map(group=>label(group.kg)+' kg '+group.name.toLocaleLowerCase('pt-BR')).join(', ')+'. Quantidades e valores vêm da lista de compras.';
     $('#meat-composition').innerHTML = totals.filter(group=>group.kg>0).map(group =>
       '<div class="composition-item"><div class="composition-label"><span class="legend-dot '+group.key+'"></span><b>'+group.name+'</b><strong>'+label(group.kg)+' kg</strong></div><div class="composition-track"><span style="width:'+pct(group.kg).toFixed(1)+'%"></span></div><small>'+pct(group.kg).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% do mix</small></div>'
     ).join('') || '<div class="empty-state">Cadastre carnes para visualizar a composição.</div>';
