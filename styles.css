@@ -1915,3 +1915,12 @@ body { background:var(--p-ice); color:var(--p-ocean); }
 :root[data-theme="dark"] .next-panel .vote-mini-stats div {
   border-color:rgba(245,245,245,.24) !important;
 }
+
+
+/* Overview metric cards: secondary labels must remain readable at night. */
+:root[data-theme="dark"] .metric-card:not(.metric-main) .metric-foot,
+:root[data-theme="dark"] .metric-card:not(.metric-main) .metric-foot span,
+:root[data-theme="dark"] .metric-card:not(.metric-main) .metric-muted {
+  color:#F5F5F5 !important;
+  opacity:1 !important;
+}
