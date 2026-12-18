@@ -689,7 +689,7 @@ body :where(.section-heading h2, .panel-heading h3, .page-heading h1) {
  border-radius:2px;background:currentColor;transform:translate(-50%,-50%)
 }
 .details-plus::after {transform:translate(-50%,-50%) rotate(90deg)}
-.report-detail[open] .details-plus::after {opacity:0}
+
 .check-box {
  position:relative;-webkit-appearance:none;appearance:none;padding:0;line-height:0;
  vertical-align:middle;-webkit-tap-highlight-color:transparent
