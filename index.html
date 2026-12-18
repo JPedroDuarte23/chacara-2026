@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261218-18">
+  <link rel="stylesheet" href="styles.css?v=20261218-19">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script defer src="app.js?v=20261218-12"></script>
@@ -232,49 +232,27 @@
     </footer>
   </main>
 
-  <div class="modal-backdrop" id="name-modal" hidden>
-    <div class="modal modal-narrow">
-      <button class="modal-close" data-close-modal aria-label="Fechar">×</button>
-      <div class="modal-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8 14 9l6.2-2-4.1 5 4.1 5-6.2-2-2 6.2L10 15l-6.2 2 4.1-5-4.1-5L10 9 12 2.8Z"/></svg></div>
-      <span class="section-kicker">BEM-VINDO AO GRUPO</span>
-      <h2>Como podemos te chamar?</h2>
-      <p>O acesso é feito por convite. Você pode consultar o planejamento como visitante ou entrar com uma conta para participar.</p>
-      <form id="name-form">
-        <label class="field-label" for="display-name">Seu apelido</label>
-        <input id="display-name" maxlength="28" required placeholder="Ex.: João">
-        <label class="field-label" for="invite-code">Código ou link do convite</label>
-        <input id="invite-code" maxlength="500" required placeholder="Cole aqui o convite recebido">
-        <button class="button button-dark full-button" type="submit">Entrar como visitante →</button>
-      </form>
-      <button class="button button-outline full-button" id="google-login-from-name" type="button"><span aria-hidden="true">G</span> Continuar com Google</button>
-      <div class="auth-divider"><span>ou use uma conta</span></div>
-      <button class="button button-outline full-button" id="create-account-button" type="button">Criar conta com e-mail</button>
-      <button class="text-button full-button" id="login-account-button" type="button">Já tenho uma conta · Entrar</button>
-      <p class="auth-note">Com uma conta, você poderá acessar sua participação em outros celulares e computadores.</p>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="auth-modal" hidden>
-    <div class="modal modal-narrow">
-      <button class="modal-close" data-close-modal aria-label="Fechar">×</button>
-      <span class="section-kicker">ACESSO AO PLANEJAMENTO</span>
-      <h2 id="auth-title">Criar sua conta</h2>
-      <p id="auth-description">Use o mesmo e-mail e senha em todos os seus dispositivos.</p>
-      <form id="auth-form">
-        <div class="form-field" id="auth-name-field"><label class="field-label" for="auth-display-name">Seu apelido no grupo</label><input id="auth-display-name" maxlength="28" placeholder="Ex.: João"></div>
-        <div class="form-field" id="auth-invite-field"><label class="field-label" for="auth-invite-code">Código ou link do convite</label><input id="auth-invite-code" maxlength="500" placeholder="Cole aqui o convite recebido"></div>
-        <div class="form-field"><label class="field-label" for="auth-email">E-mail</label><input id="auth-email" type="email" autocomplete="email" required placeholder="voce@exemplo.com"></div>
-        <div class="form-field"><label class="field-label" for="auth-password">Senha</label><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></div>
-        <button class="button button-dark full-button" id="auth-submit" type="submit">Criar conta</button>
-      </form>
-      <button class="button button-outline full-button" id="google-login-button" type="button"><span aria-hidden="true">G</span> Continuar com Google</button>
-      <div class="auth-divider"><span>ou entre com e-mail e senha</span></div>
-      <button class="text-button full-button" id="auth-mode-toggle" type="button">Já tenho uma conta · Entrar</button>
-      <button class="text-button full-button" id="auth-back-button" type="button">Voltar</button>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="suggestion-modal" hidden>
+  <div class="modal-backdrop" id="name-modal" hidden><div class="modal modal-narrow auth-choice-modal">
+<div class="modal-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8 14 9l6.2-2-4.1 5 4.1 5-6.2-2-2 6.2L10 15l-6.2 2 4.1-5-4.1-5L10 9 12 2.8Z"/></svg></div>
+<span class="section-kicker">BEM-VINDO AO GRUPO</span><h2>Como deseja entrar?</h2><p>Escolha uma forma de acesso ao planejamento da viagem.</p>
+<div class="auth-choice-actions"><button class="button button-dark full-button" id="visitor-entry-button" type="button">Entrar como visitante</button>
+<button class="button button-outline full-button" id="google-login-from-name" type="button"><span aria-hidden="true">G</span> Continuar com Google</button>
+<button class="button button-outline full-button" id="create-account-button" type="button">Criar conta</button></div></div></div>
+<div class="modal-backdrop" id="visitor-modal" hidden><div class="modal modal-narrow"><button class="modal-close" data-close-modal aria-label="Fechar">×</button>
+<span class="section-kicker">ACESSO DE VISITANTE</span><h2>Escolha seu apelido</h2><p>Você poderá consultar o planejamento usando esse nome.</p>
+<form id="visitor-form"><label class="field-label" for="display-name">Seu apelido</label><input id="display-name" maxlength="28" required placeholder="Ex.: João"/>
+<div class="form-field" id="visitor-invite-field"><label class="field-label" for="invite-code">Código ou link do convite</label><input id="invite-code" maxlength="500" placeholder="Cole aqui o convite recebido"/></div>
+<button class="button button-dark full-button" type="submit">Entrar como visitante</button></form><button class="text-button full-button" id="visitor-back-button" type="button">Voltar</button></div></div>
+<div class="modal-backdrop" id="profile-setup-modal" hidden><div class="modal modal-narrow"><span class="section-kicker">QUASE LÁ</span><h2>Como vamos te chamar?</h2><p>Defina seu apelido para concluir sua entrada no grupo.</p>
+<form id="profile-setup-form"><label class="field-label" for="profile-display-name">Seu apelido</label><input id="profile-display-name" maxlength="28" required placeholder="Ex.: João"/>
+<div class="form-field" id="profile-invite-field"><label class="field-label" for="profile-invite-code">Código ou link do convite</label><input id="profile-invite-code" maxlength="500" placeholder="Cole aqui o convite recebido"/></div>
+<button class="button button-dark full-button" id="profile-setup-submit" type="submit">Concluir entrada</button></form></div></div>
+<div class="modal-backdrop" id="auth-modal" hidden><div class="modal modal-narrow"><button class="modal-close" data-close-modal aria-label="Fechar">×</button>
+<span class="section-kicker">ACESSO COM CONTA</span><h2 id="auth-title">Criar sua conta</h2><p id="auth-description">Use seu e-mail e uma senha para acessar em outros dispositivos.</p>
+<form id="auth-form"><div class="form-field"><label class="field-label" for="auth-email">E-mail</label><input id="auth-email" type="email" autocomplete="email" required placeholder="voce@exemplo.com"/></div>
+<div class="form-field"><label class="field-label" for="auth-password">Senha</label><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"/></div>
+<button class="button button-dark full-button" id="auth-submit" type="submit">Criar conta</button></form>
+<button class="text-button full-button" id="auth-mode-toggle" type="button">Já tenho uma conta · Entrar</button><button class="text-button full-button" id="auth-back-button" type="button">Voltar</button></div></div><div class="modal-backdrop" id="suggestion-modal" hidden>
     <div class="modal">
       <button class="modal-close" data-close-modal aria-label="Fechar">×</button>
       <span class="section-kicker">PROPOSTA DO GRUPO</span>
