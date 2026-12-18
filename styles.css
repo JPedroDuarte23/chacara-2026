@@ -1941,3 +1941,19 @@ body { background:var(--p-ice); color:var(--p-ocean); }
   .page-heading-actions{width:100%;flex-direction:column;align-items:stretch}
   .page-heading-actions>.button{width:100%}
 }
+
+/* Ação de edição por produto — proposta sujeita à votação do grupo. */
+.item-edit-button{
+  width:34px;height:34px;flex:0 0 34px;display:inline-grid;place-items:center;
+  border:1px solid rgba(18,59,74,.24);border-radius:9px;
+  background:#F5F5F5;color:#123B4A;cursor:pointer;
+  transition:background .15s ease,border-color .15s ease,transform .15s ease;
+}
+.item-edit-button .ui-icon{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.item-edit-button:hover{background:#F4C95D;border-color:#123B4A;transform:translateY(-1px)}
+.item-edit-button:focus-visible{outline:2px solid #F2A07B;outline-offset:2px}
+:root[data-theme="dark"] .item-edit-button{
+  background:rgba(245,245,245,.10);color:#F5F5F5;border-color:rgba(245,245,245,.34)
+}
+:root[data-theme="dark"] .item-edit-button:hover{background:#F4C95D;color:#123B4A;border-color:#F4C95D}
+@media(max-width:390px){.item-edit-button{width:32px;height:32px;flex-basis:32px}}
