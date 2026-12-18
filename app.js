@@ -629,8 +629,44 @@
     view:'overview', scenario:'base', category:'Todos', search:'', voteFilter:'pending',
     optionalSelected:{},
     name:'', user:null, group:null, items:[], suggestions:[], votes:[], comments:[], members:[], expenses:[], checks:{},
-    ownerId:null, localOwnerName:null, cloud:false, channel:null, busy:false, expensesReady:false
+    ownerId:null, localOwnerName:null, cloud:false, channel:null, busy:false, expensesReady:false,
+    pendingInvite:''
   };
+
+  const INVITE_STORAGE_KEY = 'chacara-pending-invite';
+  const DISPLAY_STORAGE_KEY = 'chacara-pending-display-name';
+  const inviteFromUrl = new URLSearchParams(window.location.search).get('invite');
+  state.pendingInvite = inviteFromUrl || sessionStorage.getItem(INVITE_STORAGE_KEY) || '';
+  if (inviteFromUrl) {
+    sessionStorage.setItem(INVITE_STORAGE_KEY, inviteFromUrl);
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.searchParams.delete('invite');
+    history.replaceState({}, '', cleanUrl.pathname + cleanUrl.hash);
+  }
+
+  function clearPendingInvite() {
+    state.pendingInvite = '';
+    sessionStorage.removeItem(INVITE_STORAGE_KEY);
+    sessionStorage.removeItem(DISPLAY_STORAGE_KEY);
+    const field = $('#invite-code');
+    if (field) field.value = '';
+    const authField = $('#auth-invite-code');
+    if (authField) authField.value = '';
+  }
+
+  function setPendingInvite(token) {
+    state.pendingInvite = String(token || '').trim();
+    if (state.pendingInvite) sessionStorage.setItem(INVITE_STORAGE_KEY, state.pendingInvite);
+    else sessionStorage.removeItem(INVITE_STORAGE_KEY);
+  }
+
+  function inviteLink(token) {
+    const url = new URL(window.location.href);
+    url.search = '';
+    url.hash = '';
+    url.searchParams.set('invite', token);
+    return url.toString();
+  }
 
   let toastTimer;
   function money(value) {
@@ -735,21 +771,64 @@
     state.cloud = true;
     if (!state.user) {
       setConnection('Aguardando entrada');
+      if ($('#invite-code')) $('#invite-code').value = state.pendingInvite;
       showModal('name-modal');
       return;
     }
-    const {data:group,error:groupError} = await client.from('groups').select('*').eq('slug',slug).maybeSingle();
+
+    let {data:group,error:groupError} = await client.from('groups').select('*').eq('slug',slug).maybeSingle();
     if (groupError) throw groupError;
-    if (!group) throw new Error(`Não encontrei o grupo "${slug}". Execute o arquivo supabase/schema.sql no seu projeto.`);
+
+    if (!group) {
+      if (!state.pendingInvite) {
+        setConnection('Convite necessário');
+        if ($('#invite-code')) $('#invite-code').value = '';
+        showModal('name-modal');
+        return;
+      }
+      const displayName = sessionStorage.getItem(DISPLAY_STORAGE_KEY) || $('#display-name')?.value.trim() || state.user.user_metadata?.full_name || 'Visitante';
+      await redeemInvite(displayName, state.pendingInvite);
+      ({data:group,error:groupError} = await client.from('groups').select('*').eq('slug',slug).maybeSingle());
+      if (groupError) throw groupError;
+    }
+    if (!group) throw new Error('Não foi possível localizar o grupo após validar o convite.');
     state.group = group;
-    const {data:member,error:memberError} = await client.from('group_members').select('*').eq('group_id',group.id).eq('user_id',state.user.id).maybeSingle();
+
+    let {data:member,error:memberError} = await client.from('group_members').select('*').eq('group_id',group.id).eq('user_id',state.user.id).maybeSingle();
     if (memberError) throw memberError;
-    if (!member) { showModal('name-modal'); return; }
+    if (!member) {
+      if (!state.pendingInvite) {
+        setConnection('Convite necessário');
+        if ($('#invite-code')) $('#invite-code').value = '';
+        showModal('name-modal');
+        return;
+      }
+      const displayName = sessionStorage.getItem(DISPLAY_STORAGE_KEY) || $('#display-name')?.value.trim() || state.user.user_metadata?.full_name || 'Visitante';
+      await redeemInvite(displayName, state.pendingInvite);
+      const result = await client.from('group_members').select('*').eq('group_id',group.id).eq('user_id',state.user.id).single();
+      if (result.error) throw result.error;
+      member = result.data;
+    }
+    clearPendingInvite();
     state.name = member.display_name;
     await loadCloudData();
     listenForUpdates();
     setConnection('Sincronizado',true);
     renderAll();
+  }
+
+  async function redeemInvite(displayName, token) {
+    const cleanName = String(displayName || '').trim();
+    const cleanToken = String(token || '').trim();
+    if (!cleanName || cleanName.length > 28) throw new Error('Informe um apelido com até 28 caracteres.');
+    if (!/^[a-f0-9]{64}$/i.test(cleanToken)) throw new Error('Cole um link ou código de convite válido.');
+    const {error} = await client.rpc('redeem_group_invite', {
+      p_slug: slug,
+      p_token: cleanToken,
+      p_display_name: cleanName
+    });
+    if (error) throw new Error(/invalid|expired|revoked|used/i.test(error.message) ? 'Este convite é inválido, expirou, foi revogado ou já atingiu o limite de usos.' : error.message);
+    clearPendingInvite();
   }
 
   async function enterGroup(displayName) {
@@ -761,14 +840,38 @@
           if (error) throw error;
           state.user = data.user;
         }
-        if (!state.group) {
-          const {data:group,error} = await client.from('groups').select('*').eq('slug',slug).single();
-          if (error) throw error;
-          state.group = group;
+        const token = ($('#invite-code')?.value || state.pendingInvite || '').trim();
+        if (token) setPendingInvite(token);
+
+        let group = state.group;
+        if (!group) {
+          const result = await client.from('groups').select('*').eq('slug',slug).maybeSingle();
+          if (result.error) throw result.error;
+          group = result.data;
         }
-        const {error} = await client.from('group_members').upsert({group_id:state.group.id,user_id:state.user.id,display_name:displayName,updated_at:new Date().toISOString()},{onConflict:'group_id,user_id'});
-        if (error) throw error;
-        state.name = displayName;
+        let member = null;
+        if (group) {
+          const result = await client.from('group_members').select('*').eq('group_id',group.id).eq('user_id',state.user.id).maybeSingle();
+          if (result.error) throw result.error;
+          member = result.data;
+        }
+        if (member) {
+          if (!state.user.is_anonymous && member.display_name !== displayName) {
+            const {error} = await client.from('group_members').update({display_name:displayName,updated_at:new Date().toISOString()}).eq('group_id',group.id).eq('user_id',state.user.id);
+            if (error) throw error;
+          }
+          state.group = group;
+          state.name = displayName;
+          clearPendingInvite();
+        } else {
+          if (!token) throw new Error('Para entrar neste grupo, use um convite enviado pelo organizador.');
+          sessionStorage.setItem(DISPLAY_STORAGE_KEY, displayName);
+          await redeemInvite(displayName, token);
+          const result = await client.from('groups').select('*').eq('slug',slug).single();
+          if (result.error) throw result.error;
+          state.group = result.data;
+          state.name = displayName;
+        }
         await loadCloudData();
         listenForUpdates();
         setConnection('Sincronizado',true);
@@ -988,8 +1091,21 @@
     $('#profile-role').textContent=isOwner()?'Organizador do planejamento.':canParticipate()?'Participante com permissão para interagir.':'Visitante · somente leitura.';
     $('#profile-account').textContent=state.user?.is_anonymous?'Acesso como visitante · sessão deste dispositivo':(state.user?.email?`Conta: ${state.user.email}`:'');
     const admin=$('#admin-tools'); admin.hidden=false;
-    if(isOwner()) admin.innerHTML='<div class="admin-divider"></div><b>Organização</b><p>Você é o organizador deste quadro e pode aprovar ou recusar propostas.</p>';
-    else if(!canParticipate()) admin.innerHTML='<div class="admin-divider"></div><b>Acesso de visitante</b><p>Você pode consultar todo o planejamento. Para criar propostas, votar, comentar, marcar compras ou lançar gastos, entre com uma conta.</p><button class="button button-dark full-button" id="upgrade-account-button" style="margin-top:10px">Criar conta para participar</button>';
+    if(isOwner()) {
+      admin.innerHTML = `<div class="admin-divider"></div><b>Organização</b>
+        <p>Gerencie convites individuais. O código completo só aparece no momento da criação.</p>
+        <form id="invite-create-form" class="invite-create-form">
+          <label class="field-label" for="invite-valid-days">Validade</label>
+          <select id="invite-valid-days"><option value="1">1 dia</option><option value="3">3 dias</option><option value="7" selected>7 dias</option><option value="14">14 dias</option><option value="30">30 dias</option></select>
+          <label class="field-label" for="invite-max-uses">Limite de usos</label>
+          <select id="invite-max-uses"><option value="1" selected>Uso único</option><option value="2">2 usos</option><option value="5">5 usos</option><option value="10">10 usos</option><option value="20">20 usos</option></select>
+          <button class="button button-dark full-button" type="submit">Gerar convite</button>
+        </form>
+        <div id="invite-created-result" class="invite-created-result" hidden></div>
+        <div class="invite-list-heading"><b>Convites emitidos</b><button type="button" class="text-button" id="refresh-invites-button">Atualizar</button></div>
+        <div id="invite-list" class="invite-list"><small>Carregando convites...</small></div>`;
+      loadGroupInvites();
+    } else if(!canParticipate()) admin.innerHTML='<div class="admin-divider"></div><b>Acesso de visitante</b><p>Você pode consultar todo o planejamento. Para criar propostas, votar, comentar, marcar compras ou lançar gastos, entre com uma conta.</p><button class="button button-dark full-button" id="upgrade-account-button" style="margin-top:10px">Criar conta para participar</button>';
     else if(state.cloud&&!state.group?.owner_id) admin.innerHTML='<div class="admin-divider"></div><b>Organização ainda sem responsável</b><p>Quem assumir primeiro poderá aprovar ou recusar propostas. Faça isso antes de compartilhar o link.</p><button class="button button-dark full-button" id="claim-owner-button" style="margin-top:10px">Assumir organização</button>';
     else admin.hidden=true;
     $('#new-suggestion-button').hidden=!canParticipate();
@@ -1155,6 +1271,62 @@
       renderAll();showToast('Você agora é o organizador do grupo.');
     }catch(e){showToast(e.message||'Não foi possível assumir a organização.');}
   }
+  async function loadGroupInvites() {
+    const list = $('#invite-list');
+    if (!list || !isOwner()) return;
+    list.innerHTML = '<small>Carregando convites...</small>';
+    try {
+      const {data,error} = await client.rpc('list_group_invites',{p_group_id:state.group.id});
+      if (error) throw error;
+      const rows = data || [];
+      list.innerHTML = rows.length ? rows.map(invite => {
+        const expired = new Date(invite.expires_at) <= new Date();
+        const revoked = Boolean(invite.revoked_at);
+        const usedUp = Number(invite.uses) >= Number(invite.max_uses);
+        const status = revoked ? 'Revogado' : expired ? 'Expirado' : usedUp ? 'Esgotado' : 'Ativo';
+        const canRevoke = !revoked && !expired && !usedUp;
+        return `<div class="invite-row"><div><b>${status}</b><small>${new Date(invite.created_at).toLocaleDateString('pt-BR')} · ${Number(invite.uses)}/${Number(invite.max_uses)} usos · vence em ${new Date(invite.expires_at).toLocaleDateString('pt-BR')}</small></div>${canRevoke ? `<button type="button" class="text-button invite-revoke" data-revoke-invite="${safe(invite.invite_id)}">Revogar</button>` : ''}</div>`;
+      }).join('') : '<small>Nenhum convite criado ainda.</small>';
+    } catch (error) {
+      list.innerHTML = '<small>Não foi possível carregar os convites. Confira se a migração administrativa foi executada.</small>';
+      console.error('Falha ao carregar convites:',error);
+    }
+  }
+
+  async function createGroupInvite(event) {
+    event.preventDefault();
+    if (!isOwner()) return;
+    const button = $('#invite-create-form button[type="submit"]');
+    button.disabled = true;
+    try {
+      const validDays = Number($('#invite-valid-days').value);
+      const maxUses = Number($('#invite-max-uses').value);
+      const {data,error} = await client.rpc('create_group_invite',{
+        p_group_id:state.group.id,p_valid_days:validDays,p_max_uses:maxUses
+      });
+      if (error) throw error;
+      const link = inviteLink(data);
+      const result = $('#invite-created-result');
+      result.hidden = false;
+      result.innerHTML = `<b>Convite criado!</b><p>Este link contém o código secreto. Copie e envie individualmente.</p><input id="created-invite-link" readonly value="${safe(link)}"><button type="button" class="button button-outline full-button" id="copy-invite-link">Copiar link</button>`;
+      await loadGroupInvites();
+      showToast('Convite criado. Guarde o link: ele não será exibido novamente.');
+    } catch (error) {
+      showToast(error.message || 'Não foi possível criar o convite.');
+    } finally { button.disabled = false; }
+  }
+
+  async function revokeGroupInvite(inviteId) {
+    if (!isOwner()) return;
+    try {
+      const {data,error} = await client.rpc('revoke_group_invite',{p_invite_id:inviteId});
+      if (error) throw error;
+      if (!data) throw new Error('O convite não foi revogado. Talvez já esteja inativo.');
+      await loadGroupInvites();
+      showToast('Convite revogado.');
+    } catch (error) { showToast(error.message || 'Não foi possível revogar o convite.'); }
+  }
+
   async function refreshGroup(){const {data,error}=await client.from('groups').select('*').eq('slug',slug).single();if(error)throw error;state.group=data;}
 
   function switchView(view, options={}){
@@ -1199,15 +1371,22 @@
     authMode = mode;
     const signup = mode === 'signup';
     $('#auth-title').textContent = signup ? 'Criar sua conta' : 'Entrar na sua conta';
-    $('#auth-description').textContent = signup ? 'Use o mesmo e-mail e senha em todos os seus dispositivos.' : 'Entre com o e-mail e a senha cadastrados.';
+    $('#auth-description').textContent = signup ? 'Crie sua conta para participar do planejamento.' : 'Entre com o e-mail e a senha cadastrados.';
     $('#auth-name-field').hidden = !signup;
     $('#auth-display-name').required = signup;
+    $('#auth-invite-field').hidden = !signup;
+    $('#auth-invite-code').required = signup;
+    if (signup && state.pendingInvite) $('#auth-invite-code').value = state.pendingInvite;
     $('#auth-submit').textContent = signup ? 'Criar conta' : 'Entrar';
     $('#auth-mode-toggle').textContent = signup ? 'Já tenho uma conta · Entrar' : 'Ainda não tenho conta · Criar conta';
   }
   async function signInWithGoogle() {
     if (!client) { showToast('Autenticação indisponível no modo demonstração.'); return; }
     try {
+      const token = ($('#invite-code')?.value || $('#auth-invite-code')?.value || state.pendingInvite || '').trim();
+      if (token) setPendingInvite(token);
+      const displayName = $('#display-name')?.value.trim() || $('#auth-display-name')?.value.trim() || '';
+      if (displayName) sessionStorage.setItem(DISPLAY_STORAGE_KEY, displayName);
       const redirectTo = window.location.origin + window.location.pathname;
       const { error } = await client.auth.signInWithOAuth({
         provider: 'google',
@@ -1228,10 +1407,14 @@
     submit.disabled = true;
     try {
       if (authMode === 'signup') {
+        const token = $('#auth-invite-code').value.trim();
         if (!displayName) throw new Error('Informe seu apelido no grupo.');
+        if (!token) throw new Error('Informe o código ou link de convite enviado pelo organizador.');
+        setPendingInvite(token);
+        sessionStorage.setItem(DISPLAY_STORAGE_KEY, displayName);
         const {data,error} = await client.auth.signUp({email,password});
         if (error) throw error;
-        if (!data.session || !data.user) throw new Error('A conta foi criada, mas não recebemos uma sessão. Confira se Confirm email está desativado no Supabase e tente entrar.');
+        if (!data.session || !data.user) throw new Error('A conta foi criada, mas não recebemos uma sessão. Confira se Confirm email está desativado no Supabase e tente entrar novamente com o convite.');
         state.user = data.user;
         state.cloud = true;
         closeModals();
@@ -1273,16 +1456,28 @@
   $('#new-suggestion-from-list').addEventListener('click',()=>openSuggestion('add'));
   $('#vote-tabs').addEventListener('click',e=>{const btn=e.target.closest('[data-vote-filter]');if(!btn)return;state.voteFilter=btn.dataset.voteFilter;renderVotes();});
   $('#share-button').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);showToast('Link copiado. Envie para o grupo!');}catch(_){showToast(location.href);}});
-  $('#profile-button').addEventListener('click',()=>showModal('profile-modal'));
-  $('#profile-modal').addEventListener('click',e=>{if(e.target.id==='claim-owner-button')claimOwner();if(e.target.id==='upgrade-account-button'){setAuthMode('signup');$('#auth-form').reset();showModal('auth-modal');}});
+  $('#profile-button').addEventListener('click',()=>{renderProfile();showModal('profile-modal');});
+  $('#profile-modal').addEventListener('click',e=>{
+    if(e.target.id==='claim-owner-button')claimOwner();
+    if(e.target.id==='upgrade-account-button'){setAuthMode('signup');$('#auth-form').reset();showModal('auth-modal');}
+    if(e.target.id==='refresh-invites-button')loadGroupInvites();
+    if(e.target.id==='copy-invite-link'){
+      const field=$('#created-invite-link');
+      field?.select();
+      if(field) navigator.clipboard.writeText(field.value).then(()=>showToast('Link copiado.')).catch(()=>showToast(field.value));
+    }
+    const revoke=e.target.closest('[data-revoke-invite]');
+    if(revoke)revokeGroupInvite(revoke.dataset.revokeInvite);
+  });
+  $('#profile-modal').addEventListener('submit',e=>{if(e.target.id==='invite-create-form')createGroupInvite(e);});
   $('#change-name-button').addEventListener('click',()=>{closeModals();$('#display-name').value=state.name;showModal('name-modal');});
   $('#signout-button').addEventListener('click',async()=>{
     closeModals();
     if(state.cloud){await client.auth.signOut();state.user=null;state.name='';state.channel?.unsubscribe();state.channel=null;showModal('name-modal');}
     else{state.name='';saveDemo();showModal('name-modal');}
   });
-  $('#name-form').addEventListener('submit',e=>{e.preventDefault();const name=$('#display-name').value.trim();if(name)enterGroup(name);});
-  $('#create-account-button').addEventListener('click',()=>{setAuthMode('signup');$('#auth-form').reset();showModal('auth-modal');});
+  $('#name-form').addEventListener('submit',e=>{e.preventDefault();const name=$('#display-name').value.trim();const token=$('#invite-code').value.trim();if(token)setPendingInvite(token);if(name)enterGroup(name);});
+  $('#create-account-button').addEventListener('click',()=>{setAuthMode('signup');$('#auth-form').reset();if(state.pendingInvite)$('#auth-invite-code').value=state.pendingInvite;showModal('auth-modal');});
   $('#login-account-button').addEventListener('click',()=>{setAuthMode('login');$('#auth-form').reset();showModal('auth-modal');});
   $('#auth-mode-toggle').addEventListener('click',()=>setAuthMode(authMode==='signup'?'login':'signup'));
   $('#auth-back-button').addEventListener('click',()=>{closeModals();showModal('name-modal');});
