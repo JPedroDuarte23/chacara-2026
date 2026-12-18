@@ -1127,6 +1127,7 @@
     window.scrollTo({top:0,behavior:'smooth'});
   }
   function openSuggestion(kind='add'){
+    if(!canParticipate()){showToast('Crie uma conta para enviar propostas.');return;}
     $('#suggestion-kind').value=kind;
     $('#target-item-field').hidden=kind==='add';
     $('#suggestion-title').placeholder=kind==='remove'?'Confirme o item que deseja remover':kind==='edit'?'Nome ou descrição atualizada':'Ex.: incluir pão francês no café';
