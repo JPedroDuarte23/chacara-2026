@@ -1934,3 +1934,10 @@ body { background:var(--p-ice); color:var(--p-ocean); }
   font-size:12px;
   line-height:1.4;
 }
+
+.page-heading-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.page-heading-actions .button{white-space:nowrap}
+@media(max-width:760px){
+  .page-heading-actions{width:100%;flex-direction:column;align-items:stretch}
+  .page-heading-actions>.button{width:100%}
+}
