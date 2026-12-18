@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261218-7">
+  <link rel="stylesheet" href="styles.css?v=20261218-8">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=20261218-7"></script>
+  <script defer src="app.js?v=20261218-8"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -20,7 +20,7 @@
 
   <header class="topbar">
     <a class="brand" href="#inicio" aria-label="Início">
-      <span class="brand-mark">✳</span>
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8 14 9l6.2-2-4.1 5 4.1 5-6.2-2-2 6.2L10 15l-6.2 2 4.1-5-4.1-5L10 9 12 2.8Z"/></svg></span>
       <span><strong>Réveillon</strong><small>na chácara · 2026/27</small></span>
     </a>
     <nav class="main-nav" aria-label="Navegação principal">
@@ -32,11 +32,11 @@
     </nav>
     <div class="top-actions">
       <span class="connection-pill" id="connection-status"><i></i> Verificando</span>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ativar modo noturno" title="Ativar modo noturno">☾</button>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ativar modo noturno" title="Ativar modo noturno"><svg class="ui-icon theme-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z"/></svg></button>
       <button class="avatar-button" id="profile-button" title="Perfil"><span id="avatar-initial">V</span></button>
-      <button class="button button-dark button-small" id="share-button">Compartilhar <span aria-hidden="true">↗</span></button>
+      <button class="button button-dark button-small" id="share-button">Compartilhar <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
     </div>
-    <button class="mobile-menu" id="mobile-menu" aria-label="Abrir menu">☰</button>
+    <button class="mobile-menu" id="mobile-menu" aria-label="Abrir menu"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </header>
 
   <main class="shell" id="inicio">
@@ -51,7 +51,7 @@
         <article class="metric-card metric-main">
           <div class="metric-top"><span>Orçamento do cenário</span><span class="metric-symbol">R$</span></div>
           <strong class="metric-value" id="metric-total">R$ 3.182,85</strong>
-          <div class="metric-foot"><span id="metric-scenario-label">Base · lista completa</span><span class="metric-trend">↗</span></div>
+          <div class="metric-foot"><span id="metric-scenario-label">Base · lista completa</span><span class="metric-trend" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
         </article>
         <article class="metric-card">
           <div class="metric-top"><span>Por pessoa</span><span class="metric-symbol">÷12</span></div>
@@ -122,7 +122,7 @@
           <div class="meal-preview" id="meal-preview"></div>
         </section>
         <section class="panel compact-panel next-panel">
-          <div class="panel-heading"><div><span class="section-kicker">PARTICIPAÇÃO</span><h3>Decidam juntos</h3></div><span class="vote-icon">↗</span></div>
+          <div class="panel-heading"><div><span class="section-kicker">PARTICIPAÇÃO</span><h3>Decidam juntos</h3></div><span class="vote-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
           <p class="panel-intro">Pensou em trocar uma carne, incluir um acompanhamento ou cortar algo? Abra uma proposta e deixe o grupo votar.</p>
           <button class="button button-dark full-button" data-go="votes">Abrir sugestões e votações <span>→</span></button>
           <div class="vote-mini-stats"><div><b id="vote-pending-small">0</b><span>em votação</span></div><div><b id="vote-approved-small">0</b><span>aprovadas</span></div><div><b id="member-count-small">1</b><span>participantes</span></div></div>
@@ -131,7 +131,7 @@
 
       <section class="report-details">
         <details class="report-detail">
-          <summary><span><b>Premissas e regras do planejamento</b><small>Como as quantidades foram dimensionadas para o grupo</small></span><span class="details-plus">＋</span></summary>
+          <summary><span><b>Premissas e regras do planejamento</b><small>Como as quantidades foram dimensionadas para o grupo</small></span><span class="details-plus" aria-hidden="true"></span></summary>
           <div class="report-detail-body"><div class="premise-grid">
             <div><b>Churrasco reforçado</b><p><span id="meat-premise">Composição calculada a partir dos itens ativos da lista de compras.</span> Todas as peças devem ser a vácuo ou lacradas.</p></div>
             <div><b>Acompanhamentos enxutos</b><p>Vinagrete reduzido para 7 pessoas; arroz em um pacote de 2 kg para o strogonoff e quem come no churrasco; farofa em um pacote de 400 g.</p></div>
@@ -142,7 +142,7 @@
           </div></div>
         </details>
         <details class="report-detail">
-          <summary><span><b>Oportunidades de economia</b><small>Oito trocas sugeridas no relatório, mantendo o volume geral</small></span><span class="details-plus">＋</span></summary>
+          <summary><span><b>Oportunidades de economia</b><small>Oito trocas sugeridas no relatório, mantendo o volume geral</small></span><span class="details-plus" aria-hidden="true"></span></summary>
           <div class="report-detail-body"><div class="savings-list">
             <div><span>Trocar 1 kg de picanha + 1 kg de baby beef/chorizo por ancho + assado de tiras ou cupim</span><b>− R$ 41,00</b></div>
             <div><span>Comprar 50 kg de gelo em distribuidora local, em sacos de 10 kg</span><b>− R$ 29,00</b></div>
@@ -155,7 +155,7 @@
           </div><div class="savings-total"><span>Economia potencial total</span><strong>R$ 190,06</strong><small>Orçamento base estimado após as oito trocas: R$ 2.992,79 · R$ 249,40 por pessoa.</small></div></div>
         </details>
         <details class="report-detail">
-          <summary><span><b>Roteiro de compras</b><small>Três paradas para distribuir as compras entre 28 e 30/12</small></span><span class="details-plus">＋</span></summary>
+          <summary><span><b>Roteiro de compras</b><small>Três paradas para distribuir as compras entre 28 e 30/12</small></span><span class="details-plus" aria-hidden="true"></span></summary>
           <div class="report-detail-body"><div class="premise-grid">
             <div><b>1 · Atacarejo principal</b><p>Atacadão, Assaí ou Tenda para mercearia, sucos, refrigerantes, água, pães, carvão e limpeza. Conferir os aplicativos e descontos antes do caixa.</p></div>
             <div><b>2 · Swift + peças a vácuo</b><p>Concentrar carnes lacradas na Swift e completar com peças a vácuo do Tenda/Atacadão. Evitar carnes fracionadas no balcão.</p></div>
@@ -225,7 +225,7 @@
     </section>
 
     <footer class="footer">
-      <div class="footer-brand"><span class="brand-mark">✳</span><b>Réveillon na chácara</b></div>
+      <div class="footer-brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8 14 9l6.2-2-4.1 5 4.1 5-6.2-2-2 6.2L10 15l-6.2 2 4.1-5-4.1-5L10 9 12 2.8Z"/></svg></span><b>Réveillon na chácara</b></div>
       <span>Feito para organizar a viagem — e aproveitar sem perrengue.</span>
       <span id="footer-mode">Modo local</span>
     </footer>
@@ -234,7 +234,7 @@
   <div class="modal-backdrop" id="name-modal" hidden>
     <div class="modal modal-narrow">
       <button class="modal-close" data-close-modal aria-label="Fechar">×</button>
-      <div class="modal-icon">✳</div>
+      <div class="modal-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8 14 9l6.2-2-4.1 5 4.1 5-6.2-2-2 6.2L10 15l-6.2 2 4.1-5-4.1-5L10 9 12 2.8Z"/></svg></div>
       <span class="section-kicker">BEM-VINDO AO GRUPO</span>
       <h2>Como podemos te chamar?</h2>
       <p>O acesso é feito por convite. Você pode consultar o planejamento como visitante ou entrar com uma conta para participar.</p>
