@@ -1896,3 +1896,22 @@ body { background:var(--p-ice); color:var(--p-ocean); }
   color:var(--p-ocean) !important;
 }
 :root[data-theme="dark"] .meta-icon { color:var(--p-sun); }
+
+
+/* Overview > Participation: high-contrast values with a distinct semantic accent. */
+:root[data-theme="dark"] .next-panel .vote-mini-stats div:nth-child(1) b {
+  color:#F4C95D !important; /* awaiting votes */
+}
+:root[data-theme="dark"] .next-panel .vote-mini-stats div:nth-child(2) b {
+  color:#F5F5F5 !important; /* approved */
+}
+:root[data-theme="dark"] .next-panel .vote-mini-stats div:nth-child(3) b {
+  color:#F2A07B !important; /* participants */
+}
+:root[data-theme="dark"] .next-panel .vote-mini-stats span {
+  color:rgba(245,245,245,.82) !important;
+}
+:root[data-theme="dark"] .next-panel .vote-mini-stats,
+:root[data-theme="dark"] .next-panel .vote-mini-stats div {
+  border-color:rgba(245,245,245,.24) !important;
+}
