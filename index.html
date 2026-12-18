@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="styles.css?v=20261218-6">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=20261218-8"></script>
+  <script defer src="app.js?v=20261218-4"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -239,6 +239,7 @@
       <h2>Como podemos te chamar?</h2>
       <p>Entre com um apelido para identificar suas sugestões e seus votos.</p>
       <form id="name-form"><label class="field-label" for="display-name">Seu apelido</label><input id="display-name" maxlength="28" required placeholder="Ex.: João"><button class="button button-dark full-button" type="submit">Continuar como visitante →</button></form>
+      <button class="button button-outline full-button" id="google-login-from-name" type="button"><span aria-hidden="true">G</span> Continuar com Google</button>
       <div class="auth-divider"><span>ou use uma conta</span></div>
       <button class="button button-outline full-button" id="create-account-button" type="button">Criar conta com e-mail</button>
       <button class="text-button full-button" id="login-account-button" type="button">Já tenho uma conta · Entrar</button>
@@ -258,6 +259,8 @@
         <div class="form-field"><label class="field-label" for="auth-password">Senha</label><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></div>
         <button class="button button-dark full-button" id="auth-submit" type="submit">Criar conta</button>
       </form>
+      <button class="button button-outline full-button" id="google-login-button" type="button"><span aria-hidden="true">G</span> Continuar com Google</button>
+      <div class="auth-divider"><span>ou entre com e-mail e senha</span></div>
       <button class="text-button full-button" id="auth-mode-toggle" type="button">Já tenho uma conta · Entrar</button>
       <button class="text-button full-button" id="auth-back-button" type="button">Voltar</button>
     </div>
