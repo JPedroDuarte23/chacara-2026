@@ -672,7 +672,7 @@
     });
     return [...groups.entries()].map(([key,items]) => ({
       key, items,
-      name: items.find(item => item.optional_name)?.optional_name || key.replace(/[-_]+/g,' ').replace(/\\b\\w/g,c=>c.toLocaleUpperCase('pt-BR')),
+      name: items.find(item => item.optional_name)?.optional_name || key.split(/[-_]+/).map(part => part.charAt(0).toLocaleUpperCase('pt-BR') + part.slice(1)).join(' '),
       detail: items.map(item => item.name + (item.quantity ? ' · ' + item.quantity : '')).join(' + ')
     }));
   }
@@ -904,7 +904,7 @@
   function renderMeatSummary() {
     const meatItems = allActiveItems().filter(item => /carnes do churrasco/i.test(item.category || ''));
     const parseKg = item => {
-      const match = String(item.quantity || '').match(/([0-9]+(?:[,.][0-9]+)?)\\s*kg/i);
+      const match = String(item.quantity || '').match(/([0-9]+(?:[,.][0-9]+)?)\s*kg/i);
       return match ? Number(match[1].replace(',','.')) : 0;
     };
     const groups = [
@@ -1153,8 +1153,8 @@
   function switchView(view, options={}){
     state.view=view;
     if (options.category) state.category=options.category;
-    $('.view-panel').forEach(el=>el.classList.toggle('active',el.id===`view-${view}`));
-    $('.nav-link').forEach(el=>el.classList.toggle('active',el.dataset.view===view));
+    $$('.view-panel').forEach(el=>el.classList.toggle('active',el.id===`view-${view}`));
+    $$('.nav-link').forEach(el=>el.classList.toggle('active',el.dataset.view===view));
     if (view==='shopping') renderShopping();
     $('.main-nav').classList.remove('open');
     window.scrollTo({top:0,behavior:'smooth'});
