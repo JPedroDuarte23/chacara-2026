@@ -1107,7 +1107,7 @@
       const actionButtons=status==='pending'&&canParticipate()
         ?`<div class="owner-actions"><button class="approve-button" data-decide="approved" data-suggestion="${safe(s.id)}">Aprovar</button>${isOwner()? `<button class="reject-button" data-decide="rejected" data-suggestion="${safe(s.id)}">Recusar</button>`:''}</div>`
         :'';
-      return `<article class="suggestion-card" data-suggestion-card="${safe(s.id)}"><div class="suggestion-head"><div><span class="suggestion-type">${kindLabel}${target?` · ${safe(target)}`:''}</span><h3>${safe(s.title)}</h3></div><span class="status-pill status-${status}">${status==='pending'?'Em votação':status==='approved'?'Aprovada':'Não aprovada'}</span></div><p>${safe(details||'Sem justificativa adicional.')}</p><div class="suggestion-meta">Por ${safe(member)} · ${date}${quantityMeta}${s.proposed_price!==null&&s.proposed_price!==undefined?` · impacto estimado ${money(s.proposed_price)}`:''}</div><div class="suggestion-footer"><div class="vote-buttons">${status==='pending'&&canParticipate()?`<button class="vote-button ${tally.mine>0?'active':''}" data-vote="1" data-suggestion="${safe(s.id)}">Apoio</button><button class="vote-button negative ${tally.mine<0?'active':''}" data-vote="-1" data-suggestion="${safe(s.id)}">Contra</button>`:''}<span class="vote-count">${tally.up} a favor · ${tally.down} contra</span></div>${actionButtons}</div><details class="discussion"><summary>Comentários (${cs.length})</summary><div class="discussion-body">${cs.map(c=>`<p><b>${safe(c.display_name||'Participante')}:</b> ${safe(c.body)}</p>`).join('')}${canParticipate()? `<form class="comment-form" data-comment-form="${safe(s.id)}"><input name="comment" maxlength="300" required placeholder="Comentar nesta proposta..."><button type="submit">Enviar</button></form>` : '<p class="visitor-readonly-note">Entre com uma conta para comentar.</p>'}</div></details></article>`;
+      return `<article class="suggestion-card" data-suggestion-card="${safe(s.id)}"><div class="suggestion-head"><div><span class="suggestion-type">${kindLabel}${target?` · ${safe(target)}`:''}</span><h3>${safe(s.title)}</h3></div><span class="status-pill status-${status}">${status==='pending'?'Em votação':status==='approved'?'Aprovada':'Não aprovada'}</span></div><p>${safe(details||'Sem justificativa adicional.')}</p><div class="suggestion-meta">Por ${safe(member)} · ${date}${quantityMeta}${s.proposed_price!==null&&s.proposed_price!==undefined?(quantityChange?` · novo preço total ${money(s.proposed_price)}`:` · impacto estimado ${money(s.proposed_price)}`):''}</div><div class="suggestion-footer"><div class="vote-buttons">${status==='pending'&&canParticipate()?`<button class="vote-button ${tally.mine>0?'active':''}" data-vote="1" data-suggestion="${safe(s.id)}">Apoio</button><button class="vote-button negative ${tally.mine<0?'active':''}" data-vote="-1" data-suggestion="${safe(s.id)}">Contra</button>`:''}<span class="vote-count">${tally.up} a favor · ${tally.down} contra</span></div>${actionButtons}</div><details class="discussion"><summary>Comentários (${cs.length})</summary><div class="discussion-body">${cs.map(c=>`<p><b>${safe(c.display_name||'Participante')}:</b> ${safe(c.body)}</p>`).join('')}${canParticipate()? `<form class="comment-form" data-comment-form="${safe(s.id)}"><input name="comment" maxlength="300" required placeholder="Comentar nesta proposta..."><button type="submit">Enviar</button></form>` : '<p class="visitor-readonly-note">Entre com uma conta para comentar.</p>'}</div></details></article>`;
     }).join(''):`<div class="no-suggestions">${state.voteFilter==='pending'?'Ainda não há propostas em votação. Seja o primeiro a sugerir uma ideia!':'Não há propostas nesta categoria.'}</div>`;
     $('#pending-count').textContent=pending;
     $('#target-item').innerHTML=allActiveItems().map(i=>`<option value="${safe(i.id)}">${safe(i.name)}</option>`).join('');
@@ -1230,6 +1230,9 @@
     const currentQuantity=$('#suggestion-current-quantity');
     const priceField=$('#suggestion-price-field');
     const priceHint=$('#suggestion-price-hint');
+    const priceInput=$('#suggestion-price');
+    const priceLabel=$('#suggestion-price-label');
+    const currentPrice=$('#suggestion-current-price');
 
     $('#target-item-field').hidden=kind==='add';
     titleField.hidden=quantityMode;
@@ -1269,8 +1272,20 @@
       ?`Quantidade atual: ${target.quantity||'não informada'}`
       :'';
     quantityField.classList.toggle('full',quantityMode);
-    priceField.hidden=kind==='remove'||quantityMode;
-    priceHint.hidden=kind==='remove'||quantityMode;
+    priceField.hidden=kind==='remove';
+    priceHint.hidden=kind==='remove';
+    priceInput.required=quantityMode;
+    priceInput.min=quantityMode?'0.01':'0';
+    priceInput.placeholder=quantityMode?'Informe o novo preço total':'Opcional';
+    priceLabel.textContent=quantityMode?'Novo preço total da compra (R$)':'Impacto estimado (R$)';
+    currentPrice.hidden=!quantityMode||!target;
+    currentPrice.textContent=quantityMode&&target
+      ?`Preço atual no cenário base: ${money(itemPrice(target,'base'))}`
+      :'';
+    priceHint.textContent=quantityMode
+      ?'Informe o valor total para a nova quantidade, e não o preço por unidade.'
+      :'Informe o valor total estimado do item. Deixe em branco para manter o preço atual.';
+    if(refreshTitle&&quantityMode) priceInput.value='';
     return target;
   }
 
@@ -1288,13 +1303,17 @@
     const details=$('#suggestion-details').value.trim();
     const quantity=$('#suggestion-quantity').value.trim();
     const category=kind==='edit'?(target?.category||'Outro'):$('#suggestion-category').value;
-    const priceRaw=isQuantityRequest?'':$('#suggestion-price').value;
+    const priceRaw=$('#suggestion-price').value.trim();
     const proposedPrice=priceRaw===''?null:Number(priceRaw);
 
     if(!title){showToast(isQuantityRequest?'Selecione um produto para alterar a quantidade.':'Dê um título à proposta.');return;}
     if(kind!=='add'&&!target){showToast('Escolha um item existente na lista.');return;}
     if(kind!=='add'&&!targetId){showToast('Selecione o produto que deseja alterar.');return;}
     if(isQuantityRequest&&!quantity){showToast('Informe a nova quantidade desejada.');return;}
+    if(isQuantityRequest&&(!priceRaw||!Number.isFinite(proposedPrice)||proposedPrice<=0)){
+      showToast('Informe o novo preço total para a quantidade solicitada.');
+      return;
+    }
 
     const suggestion={
       id:id(),
