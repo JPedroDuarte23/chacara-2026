@@ -9,9 +9,10 @@
   const slug = cfg.GROUP_SLUG || 'reveillon-chacara-2026';
   const STORE_KEY = 'chacara-reveillon-demo-v1';
   const SCENARIOS = {
-    economic: { label: 'Econômico', full: 2772.97, essential: 2527.88, per: 231.08 },
-    base: { label: 'Base / equilibrado', full: 3182.85, essential: 2892.68, per: 265.24 },
-    premium: { label: 'Premium', full: 3708.32, essential: 3365.78, per: 309.03 }
+    // Totais de referência usados somente como multiplicadores para itens sem preço por cenário.
+    economic: { label: 'Econômico', referenceTotal: 2772.97 },
+    base: { label: 'Base / equilibrado', referenceTotal: 3182.85 },
+    premium: { label: 'Premium', referenceTotal: 3708.32 }
   };
 
   const SEED_ITEMS = [
@@ -734,16 +735,22 @@
     const base = item.price_base ?? item.base;
     if (base === null || base === undefined || base === '') return null;
     // Cotação unitária recebida é do cenário Base. Os outros cenários são estimativas proporcionais ao total do relatório.
-    const factor = scenario === 'economic' ? SCENARIOS.economic.full / SCENARIOS.base.full : scenario === 'premium' ? SCENARIOS.premium.full / SCENARIOS.base.full : 1;
+    const factor = scenario === 'economic' ? SCENARIOS.economic.referenceTotal / SCENARIOS.base.referenceTotal : scenario === 'premium' ? SCENARIOS.premium.referenceTotal / SCENARIOS.base.referenceTotal : 1;
     return Number(base) * factor;
   }
   function adaptSeedItem(item) {
     return { ...item, is_active:true, purchased:false, price_economic:item.economic ?? null, price_base:item.base ?? null, price_premium:item.premium ?? null, optional_key:item.optionalKey || null, is_shopping_item:true };
   }
   function allActiveItems() { return state.items.filter(item => item.is_active !== false); }
+  function groupPeople() {
+    const configured = Number(state.group?.people ?? 12);
+    return Number.isFinite(configured) && configured > 0 ? Math.max(1, Math.floor(configured)) : 12;
+  }
   function budgetParts(scenario=state.scenario) {
     const restKey = scenario === 'economic' ? 'rest_economic' : scenario === 'premium' ? 'rest_premium' : 'rest_base';
-    const rest = Number(state.group?.[restKey] ?? (scenario === 'economic' ? 1447.60 : scenario === 'premium' ? 1997.47 : 1713.69));
+    // O catálogo atual contém preços individuais para os 59 itens; saldo legado não deve ser somado novamente.
+    const restValue = Number(state.group?.[restKey] ?? 0);
+    const rest = Number.isFinite(restValue) ? restValue : 0;
     const items = allActiveItems();
     const core = items.filter(i => !i.optional_key && !i.optionalKey).reduce((sum,i) => sum + (itemPrice(i,scenario) || 0),0);
     // O impacto dos adicionais é calculado pela mesma fonte usada nos controles,
@@ -752,10 +759,9 @@
     const optional = groups.filter(group => optionalFor(group.key)).reduce((sum,group) => sum + group.items.reduce((subtotal,item) => subtotal + (itemPrice(item,scenario) || 0),0),0);
     const total = round(rest + core + optional);
     const selectedCount = groups.filter(group => optionalFor(group.key)).length;
-    return {rest,core,optional,total,essential:round(rest+core),perPerson:total/12,selectedCount};
+    const people = groupPeople();
+    return {rest,core,optional,total,essential:round(rest+core),perPerson:round(total/people),people,selectedCount};
   }
-  function scenarioFull(scenario) { return SCENARIOS[scenario].full; }
-
   function loadDemo() {
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (_) { saved = {}; }
@@ -768,7 +774,7 @@
     state.name = saved.name || '';
     state.localOwnerName = saved.localOwnerName || '';
     state.checks = saved.checks || {};
-    state.group = { id:'demo-group', name:'Réveillon na chácara', slug, rest_economic:1447.60, rest_base:1713.69, rest_premium:1997.47 };
+    state.group = { id:'demo-group', name:'Réveillon na chácara', slug, people:12, rest_economic:0, rest_base:0, rest_premium:0 };
     state.cloud = false;
     state.expensesReady = true;
   }
@@ -963,15 +969,31 @@
 
   function renderMetrics() {
     const b = budgetParts();
+    const people = groupPeople();
+    const optionalGroupsCount = optionalGroups().length;
     $('#metric-total').textContent = money(b.total);
     $('#metric-person').textContent = money(b.perPerson);
-    $('#metric-scenario-label').textContent = `${SCENARIOS[state.scenario].label} · ${b.selectedCount===optionalGroups().length?'lista completa':b.selectedCount===0?'sem adicionais':`${b.selectedCount} adicionais`}`;
-    $('#metric-optional').textContent = money(optionalGroups().filter(o=>optionalFor(o.key)).reduce((sum,o)=>sum+o.items.reduce((subtotal,item)=>subtotal+(itemPrice(item)||0),0),0));
+    $('#metric-scenario-label').textContent = `${SCENARIOS[state.scenario].label} · ${b.selectedCount===optionalGroupsCount?'lista completa':b.selectedCount===0?'sem adicionais':`${b.selectedCount} adicionais`}`;
+    $('#metric-optional').textContent = money(b.optional);
+    $('#metric-people-count').textContent = `${people} ${people===1?'pessoa':'pessoas'}`;
+    $('#metric-optional-blocks').textContent = `${b.selectedCount} de ${optionalGroupsCount} blocos incluídos`;
+    $('#metric-optional-per-person').textContent = `${money(b.optional/people)} por pessoa`;
     $('#pending-count').textContent = state.suggestions.filter(s=>s.status==='pending').length;
     $('#vote-pending-small').textContent = state.suggestions.filter(s=>s.status==='pending').length;
     $('#vote-approved-small').textContent = state.suggestions.filter(s=>s.status==='approved').length;
     $('#member-count-small').textContent = Math.max(1,state.members.length);
     $('#last-updated').textContent = state.cloud ? 'Atualizado em tempo real para o grupo' : 'Valores do relatório consolidado';
+
+    // A caixinha sugerida acompanha o orçamento-base e o número de pessoas do grupo.
+    const baseBudget = budgetParts('base');
+    const contribution = Math.ceil(baseBudget.perPerson / 20) * 20;
+    const margin = round(contribution * people - baseBudget.total);
+    const fundNote = $('#logistics-fund-note');
+    if (fundNote) {
+      fundNote.textContent = margin >= 0
+        ? `Caixinha sugerida: ${money(contribution)} por pessoa (arredondada em múltiplos de R$ 20). Cobre o cenário base e deixa ${money(margin)} de margem para imprevistos; o saldo deve ser devolvido via Pix.`
+        : `Caixinha sugerida: ${money(contribution)} por pessoa. Ainda faltariam ${money(Math.abs(margin))} para cobrir o cenário base.`;
+    }
   }
   function renderOptionalList() {
     const groups = optionalGroups();
@@ -984,13 +1006,20 @@
 
   function renderBudget() {
     const b = budgetParts();
-    $$('.scenario-card').forEach(el => el.classList.toggle('selected',el.dataset.scenario===state.scenario));
+    $('.scenario-card').forEach(el => {
+      el.classList.toggle('selected',el.dataset.scenario===state.scenario);
+      const estimate = budgetParts(el.dataset.scenario);
+      const total = $('strong',el);
+      const perPerson = $('small',el);
+      if (total) total.textContent = money(estimate.total);
+      if (perPerson) perPerson.textContent = `${money(estimate.perPerson)} / pessoa`;
+    });
     $('#essential-total').textContent = money(b.essential);
     $('#selected-optional-label').textContent = b.selectedCount + ' de ' + optionalGroups().length + ' blocos incluídos';
     $('#selected-optional-total').textContent = `+ ${money(b.optional)}`;
     $('#budget-total').textContent = money(b.total);
     $('#budget-per-person').textContent = `${money(b.perPerson)} por pessoa`;
-    $('#optional-impact-value').innerHTML = `+ ${money(b.optional/12)} <small>/ pessoa</small>`;
+    $('#optional-impact-value').innerHTML = `${money(b.optional/groupPeople())} <small>/ pessoa</small>`;
     renderOptionalList();
   }
   function renderMeatSummary() {
