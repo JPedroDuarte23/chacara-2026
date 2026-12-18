@@ -1176,25 +1176,108 @@
       renderShopping(); showToast(next?'Item marcado como comprado.':'Item voltou para a lista.');
     }catch(e){showToast(e.message||'Não foi possível atualizar.');}
   }
-  async function submitSuggestion(form) {
-    if(!canParticipate()){showToast('Crie uma conta para enviar propostas.');return;}
+  function syncSuggestionFormState(refreshTitle=false) {
     const kind=$('#suggestion-kind').value;
     const targetId=$('#target-item').value;
-    const target=state.items.find(i=>i.id===targetId);
+    const target=kind==='add'?null:state.items.find(item=>String(item.id)===String(targetId));
+    const categorySelect=$('#suggestion-category');
+    const categoryField=categorySelect.closest('.form-field');
+    const categoryHint=$('#suggestion-category-hint');
+
+    $('#target-item-field').hidden=kind==='add';
+    $('#suggestion-title').placeholder=kind==='remove'
+      ?'Confirme o item que deseja remover'
+      :kind==='edit'?'Nome ou descrição atualizada':'Ex.: incluir pão francês no café';
+
+    if(target && kind!=='add'){
+      if(kind==='edit'){
+        const originalCategory=String(target.category||'Outro');
+        let categoryOption=[...categorySelect.options].find(option=>option.value===originalCategory);
+        if(!categoryOption){
+          categoryOption=document.createElement('option');
+          categoryOption.value=originalCategory;
+          categoryOption.textContent=originalCategory;
+          categorySelect.append(categoryOption);
+        }
+        categorySelect.value=originalCategory;
+      }
+      if(refreshTitle) $('#suggestion-title').value=target.name||'';
+    }
+    categoryField.hidden=kind==='remove';
+    categorySelect.disabled=kind!=='add';
+    if(categoryHint){
+      categoryHint.hidden=kind!=='edit';
+      categoryHint.textContent=kind==='edit'
+        ?`A categoria original será mantida: ${target?.category||'Outro'}.`
+        :'';
+    }
+    return target;
+  }
+
+  async function submitSuggestion(form) {
+    if(!canParticipate()){showToast('Crie uma conta para enviar propostas.');return;}
+    if(form.dataset.submitting==='true') return;
+
+    const kind=$('#suggestion-kind').value;
+    if(!['add','remove','edit'].includes(kind)){showToast('Selecione um tipo de proposta válido.');return;}
+    const targetId=kind==='add'?null:$('#target-item').value;
+    const target=kind==='add'?null:state.items.find(item=>String(item.id)===String(targetId));
     const title=$('#suggestion-title').value.trim();
     const details=$('#suggestion-details').value.trim();
     const quantity=$('#suggestion-quantity').value.trim();
-    const category=$('#suggestion-category').value;
+    const category=kind==='edit'?(target?.category||'Outro'):$('#suggestion-category').value;
     const priceRaw=$('#suggestion-price').value;
     const proposedPrice=priceRaw===''?null:Number(priceRaw);
+
     if(!title){showToast('Dê um título à proposta.');return;}
-    if(kind!=='add'&&!target){showToast('Escolha o item que deseja alterar.');return;}
-    const suggestion={id:id(),group_id:state.group?.id,kind,item_id:kind==='add'?null:targetId,target_name:kind==='add'?null:target?.name,title,details,quantity,category,proposed_price:Number.isFinite(proposedPrice)?proposedPrice:null,status:'pending',created_name:state.name,created_by:state.user?.id||null,created_at:new Date().toISOString()};
+    if(kind!=='add'&&!target){showToast('Escolha um item existente na lista.');return;}
+    if(kind!=='add'&&!targetId){showToast('Selecione o produto que deseja alterar.');return;}
+
+    const suggestion={
+      id:id(),
+      group_id:state.group?.id,
+      kind,
+      item_id:kind==='add'?null:target.id,
+      target_name:kind==='add'?null:target.name,
+      title,
+      details,
+      quantity,
+      item_number:target?.item_number??null,
+      purchase_stop:target?.purchase_stop??target?.stop??null,
+      category,
+      proposed_price:Number.isFinite(proposedPrice)?proposedPrice:null,
+      status:'pending',
+      created_name:state.name,
+      created_by:state.user?.id||null,
+      created_at:new Date().toISOString()
+    };
+
+    const submit=form.querySelector('button[type="submit"]');
+    form.dataset.submitting='true';
+    if(submit) submit.disabled=true;
     try{
-      if(state.cloud){const {error}=await client.from('suggestions').insert(suggestion);if(error)throw error;await loadCloudData();}
-      else{state.suggestions.unshift(suggestion);saveDemo();}
-      closeModals();form.reset();$('#target-item-field').hidden=true;state.view='votes';state.voteFilter='pending';renderAll();switchView('votes');showToast('Proposta publicada para votação!');
-    }catch(e){showToast(e.message||'Não foi possível enviar a proposta.');}
+      if(state.cloud){
+        const {error}=await client.from('suggestions').insert(suggestion);
+        if(error)throw error;
+        await loadCloudData();
+      }else{
+        state.suggestions.unshift(suggestion);
+        saveDemo();
+      }
+      closeModals();
+      form.reset();
+      state.view='votes';
+      state.voteFilter='pending';
+      renderAll();
+      syncSuggestionFormState();
+      switchView('votes');
+      showToast(kind==='edit'?'Alteração enviada para votação!':kind==='remove'?'Remoção enviada para votação!':'Proposta publicada para votação!');
+    }catch(e){
+      showToast(e.message||'Não foi possível enviar a proposta.');
+    }finally{
+      delete form.dataset.submitting;
+      if(submit) submit.disabled=false;
+    }
   }
   async function castVote(suggestionId,value){
     if(!canParticipate()){showToast('Crie uma conta para votar.');return;}
@@ -1211,36 +1294,138 @@
       renderVotes();renderMetrics();showToast(value>0?'Voto de apoio registrado.':'Voto contra registrado.');
     }catch(e){showToast(e.message||'Não foi possível votar.');}
   }
+  const decisionsInFlight=new Set();
   async function decideSuggestion(suggestionId,status){
-    if(!isOwner())return;
-    const suggestion=state.suggestions.find(s=>s.id===suggestionId);if(!suggestion)return;
+    if(!isOwner()||!['approved','rejected'].includes(status)||decisionsInFlight.has(suggestionId))return;
+    const suggestion=state.suggestions.find(s=>s.id===suggestionId);
+    if(!suggestion||suggestion.status!=='pending')return;
+    decisionsInFlight.add(suggestionId);
     try{
       if(state.cloud){
-        if(status==='approved')await applyApprovedCloud(suggestion);
-        const {error}=await client.from('suggestions').update({status,decided_by:state.user.id,decided_at:new Date().toISOString()}).eq('id',suggestionId);
-        if(error)throw error;await loadCloudData();
+        if(status==='approved') await applyApprovedCloud(suggestion);
+        const {data,error}=await client.from('suggestions')
+          .update({status,decided_by:state.user.id,decided_at:new Date().toISOString()})
+          .eq('id',suggestionId).eq('status','pending')
+          .select('id').maybeSingle();
+        if(error)throw error;
+        if(!data)throw new Error('Esta proposta já foi processada. Atualize a lista antes de tentar novamente.');
+        await loadCloudData();
       }else{
         if(status==='approved')applyApprovedLocal(suggestion);
-        suggestion.status=status;saveDemo();
+        suggestion.status=status;
+        saveDemo();
       }
-      state.voteFilter=status;renderAll();showToast(status==='approved'?'Proposta aprovada e lista atualizada.':'Proposta recusada.');
-    }catch(e){showToast(e.message||'Não foi possível concluir a decisão.');}
-  }
-  async function applyApprovedCloud(s){
-    if(s.kind==='add'){
-      const newItem={id:`proposal-${s.id}`,group_id:state.group.id,name:s.title,category:s.category||'Outro',quantity:s.quantity||'A definir',price_economic:s.proposed_price,price_base:s.proposed_price,price_premium:s.proposed_price,optional_key:null,is_active:true,is_shopping_item:true,note:s.details||'Item adicionado por sugestão do grupo.'};
-      const {error}=await client.from('items').insert(newItem);if(error)throw error;
-    }else if(s.kind==='remove'){
-      const {error}=await client.from('items').update({is_active:false}).eq('id',s.item_id).eq('group_id',state.group.id);if(error)throw error;
-    }else if(s.kind==='edit'){
-      const changes={name:s.title};if(s.quantity)changes.quantity=s.quantity;if(s.proposed_price!==null&&s.proposed_price!==undefined){changes.price_economic=s.proposed_price;changes.price_base=s.proposed_price;changes.price_premium=s.proposed_price;}
-      const {error}=await client.from('items').update(changes).eq('id',s.item_id).eq('group_id',state.group.id);if(error)throw error;
+      state.voteFilter=status;
+      renderAll();
+      showToast(status==='approved'?'Proposta aprovada e lista atualizada.':'Proposta recusada.');
+    }catch(e){
+      showToast(e.message||'Não foi possível concluir a decisão.');
+    }finally{
+      decisionsInFlight.delete(suggestionId);
     }
   }
+
+  async function applyApprovedCloud(s){
+    if(s.kind==='add'){
+      const newItem={
+        id:`proposal-${s.id}`,
+        group_id:state.group.id,
+        name:s.title,
+        category:s.category||'Outro',
+        quantity:s.quantity||'A definir',
+        item_number:s.item_number??null,
+        purchase_stop:s.purchase_stop??null,
+        price_economic:s.proposed_price,
+        price_base:s.proposed_price,
+        price_premium:s.proposed_price,
+        optional_key:null,
+        is_active:true,
+        is_shopping_item:true,
+        note:s.details||'Item adicionado por sugestão do grupo.'
+      };
+      // Identificador determinístico torna a aprovação idempotente: repetir a ação
+      // para a mesma proposta não cria uma segunda linha em public.items.
+      const {error}=await client.from('items').upsert(newItem,{onConflict:'id',ignoreDuplicates:true});
+      if(error)throw error;
+      return;
+    }
+
+    if(!s.item_id)throw new Error('A proposta não está vinculada a um produto da lista. Nenhum item novo foi criado.');
+
+    if(s.kind==='remove'){
+      const {data,error}=await client.from('items')
+        .update({is_active:false})
+        .eq('id',s.item_id).eq('group_id',state.group.id)
+        .select('id').maybeSingle();
+      if(error)throw error;
+      if(!data)throw new Error('O produto original não foi encontrado. Nenhum produto foi duplicado.');
+      return;
+    }
+
+    if(s.kind==='edit'){
+      // Busca a categoria no registro original para preservar o grupo do produto,
+      // inclusive categorias especiais como "Bebidas já compradas".
+      const {data:original,error:lookupError}=await client.from('items')
+        .select('id,category')
+        .eq('id',s.item_id).eq('group_id',state.group.id)
+        .maybeSingle();
+      if(lookupError)throw lookupError;
+      if(!original)throw new Error('O produto original não foi encontrado. A edição foi cancelada sem criar outro produto.');
+
+      const changes={
+        name:s.title,
+        category:original.category||s.category||'Outro'
+      };
+      if(s.quantity)changes.quantity=s.quantity;
+      if(s.proposed_price!==null&&s.proposed_price!==undefined){
+        changes.price_economic=s.proposed_price;
+        changes.price_base=s.proposed_price;
+        changes.price_premium=s.proposed_price;
+      }
+      // Edição é exclusivamente UPDATE pelo ID original. Nunca faz INSERT/UPSERT.
+      const {data:updated,error}=await client.from('items')
+        .update(changes)
+        .eq('id',s.item_id).eq('group_id',state.group.id)
+        .select('id').maybeSingle();
+      if(error)throw error;
+      if(!updated)throw new Error('Não foi possível atualizar o produto original.');
+      return;
+    }
+
+    throw new Error('Tipo de proposta desconhecido.');
+  }
+
   function applyApprovedLocal(s){
-    if(s.kind==='add')state.items.push({id:`proposal-${s.id}`,name:s.title,category:s.category||'Outro',quantity:s.quantity||'A definir',price_economic:s.proposed_price,price_base:s.proposed_price,price_premium:s.proposed_price,is_active:true,is_shopping_item:true,note:s.details||'Item adicionado por sugestão do grupo.'});
-    else if(s.kind==='remove'){const item=state.items.find(i=>i.id===s.item_id);if(item)item.is_active=false;}
-    else if(s.kind==='edit'){const item=state.items.find(i=>i.id===s.item_id);if(item){item.name=s.title;if(s.quantity)item.quantity=s.quantity;if(s.proposed_price!==null&&s.proposed_price!==undefined){item.price_economic=item.price_base=item.price_premium=s.proposed_price;}}}
+    if(s.kind==='add'){
+      const newId=`proposal-${s.id}`;
+      if(!state.items.some(item=>item.id===newId)){
+        state.items.push({
+          id:newId,name:s.title,category:s.category||'Outro',
+          quantity:s.quantity||'A definir',
+          price_economic:s.proposed_price,price_base:s.proposed_price,price_premium:s.proposed_price,
+          item_number:s.item_number??null,purchase_stop:s.purchase_stop??null,
+          is_active:true,is_shopping_item:true,
+          note:s.details||'Item adicionado por sugestão do grupo.'
+        });
+      }
+      return;
+    }
+    const item=state.items.find(i=>String(i.id)===String(s.item_id));
+    if(!item)throw new Error('O produto original não foi encontrado. Nenhum produto novo foi criado.');
+    if(s.kind==='remove'){
+      item.is_active=false;
+      return;
+    }
+    if(s.kind==='edit'){
+      item.name=s.title;
+      item.category=item.category||s.category||'Outro';
+      if(s.quantity)item.quantity=s.quantity;
+      if(s.proposed_price!==null&&s.proposed_price!==undefined){
+        item.price_economic=item.price_base=item.price_premium=s.proposed_price;
+      }
+      return;
+    }
+    throw new Error('Tipo de proposta desconhecido.');
   }
   async function addComment(suggestionId,textValue){
     if(!canParticipate()){showToast('Crie uma conta para comentar.');return;}
@@ -1328,10 +1513,9 @@
   }
   function openSuggestion(kind='add'){
     if(!canParticipate()){showToast('Crie uma conta para enviar propostas.');return;}
+    $('#suggestion-form').reset();
     $('#suggestion-kind').value=kind;
-    $('#target-item-field').hidden=kind==='add';
-    $('#suggestion-title').placeholder=kind==='remove'?'Confirme o item que deseja remover':kind==='edit'?'Nome ou descrição atualizada':'Ex.: incluir pão francês no café';
-    if(kind!=='add')$('#suggestion-title').value=$('#target-item').selectedOptions[0]?.textContent||'';
+    syncSuggestionFormState(kind!=='add');
     showModal('suggestion-modal');
   }
 
@@ -1428,7 +1612,8 @@
     const decide=e.target.closest('[data-decide]');if(decide){decideSuggestion(decide.dataset.suggestion,decide.dataset.decide);return;}
   });
   $('#suggestions-list').addEventListener('submit',e=>{const form=e.target.closest('[data-comment-form]');if(!form)return;e.preventDefault();const input=$('input[name="comment"]',form);addComment(form.dataset.commentForm,input.value);input.value='';});
-  $('#suggestion-kind').addEventListener('change',e=>{const add=e.target.value==='add';$('#target-item-field').hidden=add;if(!add){const target=$('#target-item').selectedOptions[0]?.textContent||'';if(!$('#suggestion-title').value)$('#suggestion-title').value=target;}});
+  $('#suggestion-kind').addEventListener('change',()=>syncSuggestionFormState(true));
+  $('#target-item').addEventListener('change',()=>syncSuggestionFormState(true));
   $('#suggestion-form').addEventListener('submit',e=>{e.preventDefault();submitSuggestion(e.currentTarget);});
   $('#new-suggestion-button').addEventListener('click',()=>openSuggestion('add'));
   $('#new-suggestion-from-list').addEventListener('click',()=>openSuggestion('add'));
