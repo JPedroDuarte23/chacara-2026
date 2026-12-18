@@ -217,8 +217,8 @@ declare
   v_uses integer;
   v_max_uses integer;
 begin
-  if (select auth.uid()) is null or not public.is_registered_user() then
-    raise exception 'Entre com uma conta Google ou e-mail para usar um convite.' using errcode = '42501';
+  if (select auth.uid()) is null then
+    raise exception 'Entre como visitante ou com uma conta para usar um convite.' using errcode = '42501';
   end if;
 
   if p_slug is null or length(p_slug) > 100
