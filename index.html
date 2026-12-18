@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="styles.css?v=20261218-6">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=20261218-4"></script>
+  <script defer src="app.js?v=20261218-5"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -237,8 +237,14 @@
       <div class="modal-icon">✳</div>
       <span class="section-kicker">BEM-VINDO AO GRUPO</span>
       <h2>Como podemos te chamar?</h2>
-      <p>Entre com um apelido para identificar suas sugestões e seus votos.</p>
-      <form id="name-form"><label class="field-label" for="display-name">Seu apelido</label><input id="display-name" maxlength="28" required placeholder="Ex.: João"><button class="button button-dark full-button" type="submit">Continuar como visitante →</button></form>
+      <p>O acesso é feito por convite. Você pode consultar o planejamento como visitante ou entrar com uma conta para participar.</p>
+      <form id="name-form">
+        <label class="field-label" for="display-name">Seu apelido</label>
+        <input id="display-name" maxlength="28" required placeholder="Ex.: João">
+        <label class="field-label" for="invite-code">Código ou link do convite</label>
+        <input id="invite-code" maxlength="500" required placeholder="Cole aqui o convite recebido">
+        <button class="button button-dark full-button" type="submit">Entrar como visitante →</button>
+      </form>
       <button class="button button-outline full-button" id="google-login-from-name" type="button"><span aria-hidden="true">G</span> Continuar com Google</button>
       <div class="auth-divider"><span>ou use uma conta</span></div>
       <button class="button button-outline full-button" id="create-account-button" type="button">Criar conta com e-mail</button>
@@ -255,6 +261,7 @@
       <p id="auth-description">Use o mesmo e-mail e senha em todos os seus dispositivos.</p>
       <form id="auth-form">
         <div class="form-field" id="auth-name-field"><label class="field-label" for="auth-display-name">Seu apelido no grupo</label><input id="auth-display-name" maxlength="28" placeholder="Ex.: João"></div>
+        <div class="form-field" id="auth-invite-field"><label class="field-label" for="auth-invite-code">Código ou link do convite</label><input id="auth-invite-code" maxlength="500" placeholder="Cole aqui o convite recebido"></div>
         <div class="form-field"><label class="field-label" for="auth-email">E-mail</label><input id="auth-email" type="email" autocomplete="email" required placeholder="voce@exemplo.com"></div>
         <div class="form-field"><label class="field-label" for="auth-password">Senha</label><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></div>
         <button class="button button-dark full-button" id="auth-submit" type="submit">Criar conta</button>
