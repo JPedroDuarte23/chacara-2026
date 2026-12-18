@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261218-28">
+  <link rel="stylesheet" href="styles.css?v=20261218-29">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=20261218-18"></script>
+  <script defer src="app.js?v=20261218-19"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -262,7 +262,7 @@
         <div class="form-field full"><label class="field-label" for="suggestion-kind">Tipo de proposta</label><select id="suggestion-kind"><option value="add">Adicionar um item</option><option value="remove">Remover um item</option><option value="edit">Alterar um item existente</option></select></div>
         <div class="form-field full" id="target-item-field" hidden><label class="field-label" for="target-item">Item da lista</label><select id="target-item"></select></div>
         <div class="form-field full"><label class="field-label" for="suggestion-title">Nome / título</label><input id="suggestion-title" maxlength="90" required placeholder="Ex.: incluir pão francês no café"></div>
-        <div class="form-field"><label class="field-label" for="suggestion-category">Categoria</label><select id="suggestion-category"><option>Churrasco</option><option>Acompanhamentos</option><option>Café da manhã</option><option>Bebidas</option><option>Hot dog</option><option>Strogonoff</option><option>Hambúrguer</option><option>Sobremesa</option><option>Logística</option><option>Outro</option></select></div>
+        <div class="form-field"><label class="field-label" for="suggestion-category">Categoria</label><select id="suggestion-category"><option>Churrasco</option><option>Acompanhamentos</option><option>Café da manhã</option><option>Bebidas</option><option>Hot dog</option><option>Strogonoff</option><option>Hambúrguer</option><option>Sobremesa</option><option>Logística</option><option>Outro</option></select><small id="suggestion-category-hint" class="suggestion-category-hint" hidden></small></div>
         <div class="form-field"><label class="field-label" for="suggestion-quantity">Quantidade (opcional)</label><input id="suggestion-quantity" maxlength="50" placeholder="Ex.: 2 pacotes / 1,5 kg"></div>
         <div class="form-field full"><label class="field-label" for="suggestion-details">Explique a ideia</label><textarea id="suggestion-details" rows="3" maxlength="500" placeholder="Por que vale a pena? Tem uma marca ou preço em mente?"></textarea></div>
         <div class="form-field"><label class="field-label" for="suggestion-price">Impacto estimado (R$)</label><input id="suggestion-price" type="number" min="0" step="0.01" placeholder="Opcional"></div>
