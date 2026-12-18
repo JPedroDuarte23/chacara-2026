@@ -124,6 +124,44 @@ grant execute on function public.is_group_owner(uuid) to authenticated;
 grant execute on function public.is_suggestion_in_group(uuid,uuid) to authenticated;
 grant execute on function public.is_item_in_group(text,uuid) to authenticated;
 
+
+-- A função antiga de reivindicação também precisa respeitar o convite/membership.
+-- Impede que alguém reivindique um grupo apenas conhecendo seu slug.
+create or replace function public.claim_group_owner(p_slug text)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_group_id uuid;
+  v_claimed_id uuid;
+begin
+  if (select auth.uid()) is null or not public.is_registered_user() then
+    return false;
+  end if;
+
+  select g.id into v_group_id
+  from public.groups g
+  where g.slug = p_slug;
+
+  if v_group_id is null or not public.is_group_member(v_group_id) then
+    return false;
+  end if;
+
+  update public.groups
+  set owner_id = (select auth.uid())
+  where id = v_group_id and owner_id is null
+  returning id into v_claimed_id;
+
+  return v_claimed_id is not null
+    or public.is_group_owner(v_group_id);
+end;
+$;
+
+revoke all on function public.claim_group_owner(text) from public, anon;
+grant execute on function public.claim_group_owner(text) to authenticated;
+
 -- Criação de convite: somente organizador permanente. O token puro retorna uma única vez.
 create or replace function public.create_group_invite(
   p_group_id uuid,
