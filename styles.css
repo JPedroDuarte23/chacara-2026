@@ -1924,3 +1924,13 @@ body { background:var(--p-ice); color:var(--p-ocean); }
   color:#F5F5F5 !important;
   opacity:1 !important;
 }
+
+
+/* Suggestion editor: explain why an existing item's category is locked. */
+.suggestion-category-hint {
+  display:block;
+  margin-top:6px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.4;
+}
