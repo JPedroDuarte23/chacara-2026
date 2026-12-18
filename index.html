@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261218-29">
+  <link rel="stylesheet" href="styles.css?v=20261218-30">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=20261218-21"></script>
+  <script defer src="app.js?v=20261218-22"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -169,7 +169,10 @@
     <section class="view-panel" id="view-shopping">
       <div class="section-heading page-heading">
         <div><span class="section-kicker">CHECKLIST COMPARTILHADO</span><h2>Lista de compras</h2><p>Consultem os produtos, marquem o que já foi comprado e sugiram ajustes.</p></div>
-        <button class="button button-dark" id="new-suggestion-from-list">＋ Sugerir alteração</button>
+        <div class="page-heading-actions">
+          <button class="button button-dark" id="new-suggestion-from-list">＋ Sugerir item</button>
+          <button class="button button-outline" id="new-quantity-request-button" hidden>↔ Alterar quantidade</button>
+        </div>
       </div>
       <div class="shopping-summary" id="shopping-summary"></div>
       <div class="shopping-toolbar">
@@ -257,16 +260,16 @@
       <button class="modal-close" data-close-modal aria-label="Fechar">×</button>
       <span class="section-kicker">PROPOSTA DO GRUPO</span>
       <h2>O que você sugere?</h2>
-      <p>As propostas ficam abertas para votação. O organizador atualiza a lista oficial após avaliar o resultado.</p>
+      <p>Contas permanentes do grupo podem aprovar propostas. A recusa continua reservada ao organizador.</p>
       <form id="suggestion-form" class="form-grid">
-        <div class="form-field full"><label class="field-label" for="suggestion-kind">Tipo de proposta</label><select id="suggestion-kind"><option value="add">Adicionar um item</option><option value="remove">Remover um item</option><option value="edit">Alterar um item existente</option></select></div>
-        <div class="form-field full" id="target-item-field" hidden><label class="field-label" for="target-item">Item da lista</label><select id="target-item"></select></div>
-        <div class="form-field full"><label class="field-label" for="suggestion-title">Nome / título</label><input id="suggestion-title" maxlength="90" required placeholder="Ex.: incluir pão francês no café"></div>
-        <div class="form-field"><label class="field-label" for="suggestion-category">Categoria</label><select id="suggestion-category"><option>Churrasco</option><option>Acompanhamentos</option><option>Café da manhã</option><option>Bebidas</option><option>Hot dog</option><option>Strogonoff</option><option>Hambúrguer</option><option>Sobremesa</option><option>Logística</option><option>Outro</option></select><small id="suggestion-category-hint" class="suggestion-category-hint" hidden></small></div>
-        <div class="form-field"><label class="field-label" for="suggestion-quantity">Quantidade (opcional)</label><input id="suggestion-quantity" maxlength="50" placeholder="Ex.: 2 pacotes / 1,5 kg"></div>
-        <div class="form-field full"><label class="field-label" for="suggestion-details">Explique a ideia</label><textarea id="suggestion-details" rows="3" maxlength="500" placeholder="Por que vale a pena? Tem uma marca ou preço em mente?"></textarea></div>
-        <div class="form-field"><label class="field-label" for="suggestion-price">Impacto estimado (R$)</label><input id="suggestion-price" type="number" min="0" step="0.01" placeholder="Opcional"></div>
-        <div class="form-field form-hint"><span>💡</span><small>Informe o valor total estimado do item, não o preço por unidade.</small></div>
+        <div class="form-field full"><label class="field-label" for="suggestion-kind">Tipo de proposta</label><select id="suggestion-kind"><option value="add">Adicionar um item</option><option value="remove">Remover um item</option><option value="edit">Alterar nome ou detalhes</option><option value="quantity">Solicitar alteração de quantidade</option></select></div>
+        <div class="form-field full" id="target-item-field" hidden><label class="field-label" for="target-item">Produto da lista</label><select id="target-item"></select></div>
+        <div class="form-field full" id="suggestion-title-field"><label class="field-label" for="suggestion-title">Nome / título</label><input id="suggestion-title" maxlength="90" required placeholder="Ex.: incluir pão francês no café"></div>
+        <div class="form-field" id="suggestion-category-field"><label class="field-label" for="suggestion-category">Categoria</label><select id="suggestion-category"><option>Churrasco</option><option>Acompanhamentos</option><option>Café da manhã</option><option>Bebidas</option><option>Hot dog</option><option>Strogonoff</option><option>Hambúrguer</option><option>Sobremesa</option><option>Logística</option><option>Outro</option></select><small id="suggestion-category-hint" class="suggestion-category-hint" hidden></small></div>
+        <div class="form-field" id="suggestion-quantity-field"><label class="field-label" id="suggestion-quantity-label" for="suggestion-quantity">Quantidade (opcional)</label><input id="suggestion-quantity" maxlength="50" placeholder="Ex.: 2 pacotes / 1,5 kg"><small id="suggestion-current-quantity" class="suggestion-category-hint" hidden></small></div>
+        <div class="form-field full"><label class="field-label" for="suggestion-details">Motivo / observação</label><textarea id="suggestion-details" rows="3" maxlength="500" placeholder="Explique brevemente por que a mudança seria útil."></textarea></div>
+        <div class="form-field" id="suggestion-price-field"><label class="field-label" for="suggestion-price">Impacto estimado (R$)</label><input id="suggestion-price" type="number" min="0" step="0.01" placeholder="Opcional"></div>
+        <div class="form-field form-hint" id="suggestion-price-hint"><span>💡</span><small>Informe o valor total estimado do item, não o preço por unidade.</small></div>
         <div class="form-field full"><button class="button button-dark full-button" type="submit">Publicar para votação →</button></div>
       </form>
     </div>
