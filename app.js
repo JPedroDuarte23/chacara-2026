@@ -901,6 +901,31 @@
     $('#optional-impact-value').innerHTML = `+ ${money(b.optional/12)} <small>/ pessoa</small>`;
     renderOptionalList();
   }
+  function renderMeatSummary() {
+    const meatItems = allActiveItems().filter(item => /carnes do churrasco/i.test(item.category || ''));
+    const parseKg = item => {
+      const match = String(item.quantity || '').match(/([0-9]+(?:[,.][0-9]+)?)\\s*kg/i);
+      return match ? Number(match[1].replace(',','.')) : 0;
+    };
+    const groups = [
+      {name:'Bovinos',key:'beef',test:item=>/bovin|picanha|ancho|entrec[oó]te|maminha|fraldinha|baby beef|chorizo|bananinha/i.test(item.name||'')},
+      {name:'Aves',key:'poultry',test:item=>/frango|tulipa|cora[cç][aã]o/i.test(item.name||'')},
+      {name:'Suínos & linguiças',key:'pork',test:item=>/su[ií]n|panceta|lingui[cç]a/i.test(item.name||'')}
+    ];
+    const totals = groups.map(group=>({...group,kg:meatItems.filter(group.test).reduce((sum,item)=>sum+parseKg(item),0)}));
+    const totalKg = totals.reduce((sum,group)=>sum+group.kg,0);
+    const totalPrice = meatItems.reduce((sum,item)=>sum+(itemPrice(item)||0),0);
+    const extras = allActiveItems().filter(item => /churrasco & brasa/i.test(item.category||'') && /queijo coalho|p[aã]o de alho/i.test(item.name||''));
+    const pct = value => totalKg ? value/totalKg*100 : 0;
+    const label = value => value.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+    $('#meat-heading').textContent = totalKg ? label(totalKg)+' kg na grelha' : 'Itens do churrasco';
+    $('#meat-description').textContent = meatItems.length ? 'Composição calculada a partir dos itens ativos da lista de compras.' : 'Nenhuma carne cadastrada na categoria Carnes do Churrasco.';
+    $('#meat-total-value').textContent = money(totalPrice);
+    $('#meat-composition').innerHTML = totals.filter(group=>group.kg>0).map(group =>
+      '<div class="composition-item"><div class="composition-label"><span class="legend-dot '+group.key+'"></span><b>'+group.name+'</b><strong>'+label(group.kg)+' kg</strong></div><div class="composition-track"><span style="width:'+pct(group.kg).toFixed(1)+'%"></span></div><small>'+pct(group.kg).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% do mix</small></div>'
+    ).join('') || '<div class="empty-state">Cadastre carnes para visualizar a composição.</div>';
+    $('#meat-extras').innerHTML = extras.map(item => '<span>'+safe(item.name)+': <b>'+safe(item.quantity||'Quantidade não informada')+'</b></span>').join('') || '<span>Nenhum acompanhamento de brasa cadastrado.</span>';
+  }
   function isChecked(item) {
     if (item.already_acquired) return true;
     if (state.cloud) return Boolean(state.checks[item.id]);
