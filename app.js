@@ -781,7 +781,7 @@
     state.cloud = true;
     if (!state.user) {
       setConnection('Aguardando entrada');
-      if ($('#invite-code')) $('#invite-code').value = state.pendingInvite;
+      if ($('#invite-code')) { $('#invite-code').value = state.pendingInvite; $('#invite-code').required = true; }
       showModal('name-modal');
       return;
     }
@@ -792,7 +792,7 @@
     if (!group) {
       if (!state.pendingInvite) {
         setConnection('Convite necessário');
-        if ($('#invite-code')) $('#invite-code').value = '';
+        if ($('#invite-code')) { $('#invite-code').value = state.pendingInvite; $('#invite-code').required = true; }
         showModal('name-modal');
         return;
       }
@@ -809,7 +809,7 @@
     if (!member) {
       if (!state.pendingInvite) {
         setConnection('Convite necessário');
-        if ($('#invite-code')) $('#invite-code').value = '';
+        if ($('#invite-code')) { $('#invite-code').value = state.pendingInvite; $('#invite-code').required = true; }
         showModal('name-modal');
         return;
       }
@@ -850,7 +850,7 @@
           if (error) throw error;
           state.user = data.user;
         }
-        const token = normalizeInviteToken($('#invite-code')?.value || state.pendingInvite || '');
+        const token = normalizeInviteToken(state.pendingInvite || $('#invite-code')?.value || '');
         if (token) setPendingInvite(token);
 
         let group = state.group;
@@ -1114,7 +1114,6 @@
         <div id="invite-created-result" class="invite-created-result" hidden></div>
         <div class="invite-list-heading"><b>Convites emitidos</b><button type="button" class="text-button" id="refresh-invites-button">Atualizar</button></div>
         <div id="invite-list" class="invite-list"><small>Carregando convites...</small></div>`;
-      loadGroupInvites();
     } else if(!canParticipate()) admin.innerHTML='<div class="admin-divider"></div><b>Acesso de visitante</b><p>Você pode consultar todo o planejamento. Para criar propostas, votar, comentar, marcar compras ou lançar gastos, entre com uma conta.</p><button class="button button-dark full-button" id="upgrade-account-button" style="margin-top:10px">Criar conta para participar</button>';
     else if(state.cloud&&!state.group?.owner_id) admin.innerHTML='<div class="admin-divider"></div><b>Organização ainda sem responsável</b><p>Quem assumir primeiro poderá aprovar ou recusar propostas. Faça isso antes de compartilhar o link.</p><button class="button button-dark full-button" id="claim-owner-button" style="margin-top:10px">Assumir organização</button>';
     else admin.hidden=true;
@@ -1393,7 +1392,8 @@
   async function signInWithGoogle() {
     if (!client) { showToast('Autenticação indisponível no modo demonstração.'); return; }
     try {
-      const token = normalizeInviteToken($('#invite-code')?.value || $('#auth-invite-code')?.value || state.pendingInvite || '');
+      const tokenSource = $('#auth-modal')?.hidden ? $('#invite-code')?.value : $('#auth-invite-code')?.value;
+      const token = normalizeInviteToken(tokenSource || state.pendingInvite || '');
       if (token) setPendingInvite(token);
       const displayName = $('#display-name')?.value.trim() || $('#auth-display-name')?.value.trim() || '';
       if (displayName) sessionStorage.setItem(DISPLAY_STORAGE_KEY, displayName);
@@ -1480,7 +1480,7 @@
     if(revoke)revokeGroupInvite(revoke.dataset.revokeInvite);
   });
   $('#profile-modal').addEventListener('submit',e=>{if(e.target.id==='invite-create-form')createGroupInvite(e);});
-  $('#change-name-button').addEventListener('click',()=>{closeModals();$('#display-name').value=state.name;showModal('name-modal');});
+  $('#change-name-button').addEventListener('click',()=>{closeModals();$('#display-name').value=state.name;$('#invite-code').required=false;showModal('name-modal');});
   $('#signout-button').addEventListener('click',async()=>{
     closeModals();
     if(state.cloud){await client.auth.signOut();state.user=null;state.name='';state.channel?.unsubscribe();state.channel=null;showModal('name-modal');}
@@ -1505,7 +1505,7 @@
     if(cloudEnabled){
       state.cloud=true;
       try{await startCloud();}
-      catch(error){console.error('Falha ao conectar ao Supabase:',error);state.cloud=true;setConnection('Falha na conexão');renderProfile();showToast(error.message || 'Não foi possível conectar ao grupo.');showModal('name-modal');}
+      catch(error){console.error('Falha ao conectar ao Supabase:',error);state.cloud=true;setConnection('Falha na conexão');renderProfile();if($('#invite-code')){ $('#invite-code').value=state.pendingInvite; $('#invite-code').required=true; }showToast(error.message || 'Não foi possível conectar ao grupo.');showModal('name-modal');}
     }else{
       loadDemo();setConnection('Modo demonstração');renderAll();
       if(!state.name)showModal('name-modal');
