@@ -522,3 +522,105 @@ body :where(.section-heading h2, .panel-heading h3, .page-heading h1) {
 :root[data-theme="dark"] .meal-tag.optional .optional-dot { color:#c4aaff; }
 :root[data-theme="dark"] .status-pending { background:#382b50; color:#e1d5ff; }
 :root[data-theme="dark"] .visitor-readonly-note { color:#c4aaff; }
+
+
+/* Paleta com mais personalidade: fundos continuam branco/escuro, cores entram nos detalhes. */
+:root {
+  --gold: #8b5cf6;
+  --gold-soft: #eee7ff;
+  --purple: #8b5cf6;
+  --purple-ink: #5b35a6;
+  --blue: #3984c6;
+  --teal: #269b91;
+  --coral: #df796b;
+  --pink: #d66caa;
+}
+
+/* Elimina os últimos realces amarelos dos componentes da interface. */
+.nav-count { background:#eee7ff; color:#5b35a6; }
+.item-badge { background:#eee7ff; color:#5b35a6; }
+.expense-category.alcohol { background:#eee7ff; color:#5b35a6; }
+.meal-tag.optional { background:#eee7ff; color:#5b35a6; }
+.status-pending { background:#eee7ff; color:#5b35a6; }
+.yellow-dot { background:#8b5cf6; box-shadow:0 0 0 5px #eee7ff; }
+
+/* Acentos coloridos em superfícies e componentes, sem pintar os fundos principais. */
+.nav-link.active { background:#eee7ff; color:#5b35a6; }
+.nav-link:hover { background:#f3efff; color:#5b35a6; }
+.avatar-button { background:#eee7ff; border-color:#d9ccff; color:#5b35a6; }
+.connection-pill.online i { background:#269b91; }
+.metric-card:not(.metric-main):nth-child(2) { border-top:3px solid #8b5cf6; }
+.metric-card:not(.metric-main):nth-child(3) { border-top:3px solid #3984c6; }
+.metric-card:not(.metric-main):nth-child(4) { border-top:3px solid #269b91; }
+.metric-card:not(.metric-main) .metric-symbol { color:#8b5cf6; }
+.scenario-card.selected { background:#f1ecff; border-color:#a78bfa; box-shadow:inset 0 0 0 1px #a78bfa; }
+.scenario-card:hover { border-color:#a78bfa; }
+.budget-total { background:#f1ecff; }
+.budget-total>strong { color:#5b35a6; }
+.optional-impact strong { color:#6d45bd; }
+.toggle.on { background:#8b5cf6; }
+.vote-icon { background:#e8f2ff; color:#3984c6; }
+.vote-mini-stats div:nth-child(1) b { color:#8b5cf6; }
+.vote-mini-stats div:nth-child(2) b { color:#3984c6; }
+.vote-mini-stats div:nth-child(3) b { color:#269b91; }
+.shopping-summary { background:#edf5ff; border-color:#d9e9fb; }
+.shopping-summary strong { color:#2869a6; }
+.progress-track span { background:#3984c6; }
+.filter-chip.active { background:#eee7ff; border-color:#c4b5fd; color:#5b35a6; }
+.check-box.checked { background:#269b91; border-color:#269b91; }
+.item-badge { border-radius:6px; }
+.meal-day-date strong { color:#6d45bd; }
+.meal-tag { background:#edf5ff; color:#356b9c; }
+.meal-tag.optional { background:#eee7ff; color:#5b35a6; }
+.logistics-card>span { color:#3984c6; }
+.suggestion-type { color:#6d45bd; }
+.status-approved { background:#e5f5ed; color:#26734d; }
+.status-rejected { background:#ffefed; color:#a64d43; }
+.vote-button.active { background:#eee7ff; border-color:#c4b5fd; color:#5b35a6; }
+.approve-button { background:#e5f5ed; color:#26734d; }
+.modal-icon { background:#eee7ff; color:#6d45bd; }
+.details-plus { background:#eee7ff; color:#6d45bd; }
+.stock-highlight strong { color:#3984c6; }
+.savings-total { background:#eaf5ef; }
+.savings-total strong { color:#26734d; }
+.expense-summary-card:nth-child(1) { border-top:3px solid #3984c6; }
+.expense-summary-card:nth-child(2) { border-top:3px solid #8b5cf6; }
+.expense-summary-card:nth-child(3) { border-top:3px solid #269b91; }
+.expense-category.common { background:#e8f2ff; color:#2869a6; }
+.expense-category.alcohol { background:#eee7ff; color:#5b35a6; }
+.brand-mark { background:#5b35a6; color:#fff; }
+.button-dark { background:#5b35a6; }
+.button-dark:hover { background:#47258e; }
+
+/* Tema escuro: preserva o fundo escuro e usa versões luminosas dos mesmos acentos. */
+:root[data-theme="dark"] .nav-count,
+:root[data-theme="dark"] .item-badge,
+:root[data-theme="dark"] .status-pending,
+:root[data-theme="dark"] .meal-tag.optional,
+:root[data-theme="dark"] .expense-category.alcohol { background:#382b50; color:#e1d5ff; }
+:root[data-theme="dark"] .nav-link.active,
+:root[data-theme="dark"] .nav-link:hover { background:#382b50; color:#e1d5ff; }
+:root[data-theme="dark"] .avatar-button { background:#382b50; border-color:#59447b; color:#e1d5ff; }
+:root[data-theme="dark"] .scenario-card.selected { background:#302442; border-color:#8b5cf6; }
+:root[data-theme="dark"] .budget-total { background:#302442; }
+:root[data-theme="dark"] .budget-total>strong,
+:root[data-theme="dark"] .optional-impact strong { color:#c4aaff; }
+:root[data-theme="dark"] .vote-icon { background:#20364b; color:#8fc5ff; }
+:root[data-theme="dark"] .shopping-summary { background:#20364b; border-color:#34516d; }
+:root[data-theme="dark"] .shopping-summary strong { color:#a8d2ff; }
+:root[data-theme="dark"] .filter-chip.active,
+:root[data-theme="dark"] .vote-button.active { background:#382b50; border-color:#7559a5; color:#e1d5ff; }
+:root[data-theme="dark"] .meal-tag { background:#20364b; color:#b9dcff; }
+:root[data-theme="dark"] .meal-tag.optional { background:#382b50; color:#e1d5ff; }
+:root[data-theme="dark"] .status-approved { background:#203d32; color:#a7e3c3; }
+:root[data-theme="dark"] .status-rejected { background:#492b2b; color:#ffc1b8; }
+:root[data-theme="dark"] .approve-button { background:#203d32; color:#a7e3c3; }
+:root[data-theme="dark"] .modal-icon,
+:root[data-theme="dark"] .details-plus { background:#382b50; color:#c4aaff; }
+:root[data-theme="dark"] .savings-total { background:#203d32; }
+:root[data-theme="dark"] .savings-total strong { color:#a7e3c3; }
+:root[data-theme="dark"] .expense-category.common { background:#20364b; color:#a8d2ff; }
+:root[data-theme="dark"] .expense-category.alcohol { background:#382b50; color:#e1d5ff; }
+:root[data-theme="dark"] .brand-mark,
+:root[data-theme="dark"] .button-dark { background:#7650bd; }
+:root[data-theme="dark"] .button-dark:hover { background:#8b65d2; }
