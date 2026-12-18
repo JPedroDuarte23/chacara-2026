@@ -957,6 +957,7 @@
     else admin.hidden=true;
     $('#new-suggestion-button').hidden=!canParticipate();
     $('#new-suggestion-from-list').hidden=!canParticipate();
+    $('#change-name-button').hidden=!canParticipate();
     $('#signout-button').textContent=state.cloud?'Sair da conta':'Trocar participante';
   }
 
