@@ -1380,7 +1380,7 @@
     authMode = mode;
     const signup = mode === 'signup';
     $('#auth-title').textContent = signup ? 'Criar sua conta' : 'Entrar na sua conta';
-    $('#auth-description').textContent = signup ? 'Crie sua conta para participar do planejamento.' : 'Entre com o e-mail e a senha cadastrados.';
+    $('#auth-description').textContent = signup ? 'Crie sua conta para participar. É necessário um convite válido do organizador.' : 'Entre com o e-mail e a senha cadastrados.';
     $('#auth-name-field').hidden = !signup;
     $('#auth-display-name').required = signup;
     $('#auth-invite-field').hidden = !signup;
@@ -1397,6 +1397,11 @@
       if (token) setPendingInvite(token);
       const displayName = $('#display-name')?.value.trim() || $('#auth-display-name')?.value.trim() || '';
       if (displayName) sessionStorage.setItem(DISPLAY_STORAGE_KEY, displayName);
+      if (state.user?.is_anonymous) {
+        const {error:signOutError} = await client.auth.signOut();
+        if (signOutError) throw signOutError;
+        state.user = null;
+      }
       const redirectTo = window.location.origin + window.location.pathname;
       const { error } = await client.auth.signInWithOAuth({
         provider: 'google',
@@ -1422,6 +1427,11 @@
         if (!token) throw new Error('Informe o código ou link de convite enviado pelo organizador.');
         setPendingInvite(token);
         sessionStorage.setItem(DISPLAY_STORAGE_KEY, displayName);
+        if (state.user?.is_anonymous) {
+          const {error:signOutError} = await client.auth.signOut();
+          if (signOutError) throw signOutError;
+          state.user = null;
+        }
         const {data,error} = await client.auth.signUp({email,password});
         if (error) throw error;
         if (!data.session || !data.user) throw new Error('A conta foi criada, mas não recebemos uma sessão. Confira se Confirm email está desativado no Supabase e tente entrar novamente com o convite.');
