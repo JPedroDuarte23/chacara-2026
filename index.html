@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="styles.css?v=20261218-29">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=20261218-19"></script>
+  <script defer src="app.js?v=20261218-20"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -51,13 +51,13 @@
       <div class="metric-grid">
         <article class="metric-card metric-main">
           <div class="metric-top"><span>Orçamento do cenário</span><span class="metric-symbol">R$</span></div>
-          <strong class="metric-value" id="metric-total">R$ 3.182,85</strong>
-          <div class="metric-foot"><span id="metric-scenario-label">Base · lista completa</span><span class="metric-trend" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
+          <strong class="metric-value" id="metric-total">Calculando...</strong>
+          <div class="metric-foot"><span id="metric-scenario-label">Calculando cenário</span><span class="metric-trend" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
         </article>
         <article class="metric-card">
           <div class="metric-top"><span>Por pessoa</span><span class="metric-symbol">÷12</span></div>
-          <strong class="metric-value" id="metric-person">R$ 265,24</strong>
-          <div class="metric-foot"><span>Rateio igualitário</span><span class="metric-muted">12 amigos</span></div>
+          <strong class="metric-value" id="metric-person">Calculando...</strong>
+          <div class="metric-foot"><span>Rateio igualitário</span><span class="metric-muted" id="metric-people-count">Calculando pessoas</span></div>
         </article>
         <article class="metric-card">
           <div class="metric-top"><span>Carnes para o churrasco</span><span class="metric-symbol"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4.2 0 7-2.8 7-6.7 0-2.8-1.7-5.1-4.5-7.3.1 2.2-.8 3.5-2 4.2.2-4.2-1.6-7.2-5.2-10.2.3 4-1 6.1-2.1 8.2C4.2 12 4 13.7 4 15.3 4 19.3 7.1 22 12 22Z"/></svg></span></div>
@@ -66,8 +66,8 @@
         </article>
         <article class="metric-card">
           <div class="metric-top"><span>Itens revisáveis</span><span class="metric-symbol"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 14 9l6.2-2-4.1 5 4.1 5-6.2-2-2 6.2L10 15l-6.2 2 4.1-5-4.1-5L10 9 12 2.8Z"/></svg></span></div>
-          <strong class="metric-value" id="metric-optional">R$ 290,17</strong>
-          <div class="metric-foot"><span>5 blocos opcionais</span><span class="metric-muted">R$ 24,18 por pessoa</span></div>
+          <strong class="metric-value" id="metric-optional">Calculando...</strong>
+          <div class="metric-foot"><span id="metric-optional-blocks">Calculando adicionais</span><span class="metric-muted" id="metric-optional-per-person">Calculando rateio</span></div>
         </article>
       </div>
 
@@ -78,14 +78,14 @@
             <span class="subtle-tag">Atualiza em tempo real</span>
           </div>
           <div class="scenario-grid" id="scenario-grid">
-            <button class="scenario-card" data-scenario="economic"><span class="scenario-name">Econômico</span><strong>R$ 2.772,97</strong><small>R$ 231,08 / pessoa</small><span class="scenario-desc">Ofertas + app atacarejo</span></button>
-            <button class="scenario-card selected" data-scenario="base"><span class="scenario-name">Base / equilibrado</span><strong>R$ 3.182,85</strong><small>R$ 265,24 / pessoa</small><span class="scenario-desc">Atacarejo SP + Swift</span></button>
-            <button class="scenario-card" data-scenario="premium"><span class="scenario-name">Premium</span><strong>R$ 3.708,32</strong><small>R$ 309,03 / pessoa</small><span class="scenario-desc">Marcas topo + conforto</span></button>
+            <button class="scenario-card" data-scenario="economic"><span class="scenario-name">Econômico</span><strong>Calculando...</strong><small>Calculando rateio...</small><span class="scenario-desc">Ofertas + app atacarejo</span></button>
+            <button class="scenario-card selected" data-scenario="base"><span class="scenario-name">Base / equilibrado</span><strong>Calculando...</strong><small>Calculando rateio...</small><span class="scenario-desc">Atacarejo SP + Swift</span></button>
+            <button class="scenario-card" data-scenario="premium"><span class="scenario-name">Premium</span><strong>Calculando...</strong><small>Calculando rateio...</small><span class="scenario-desc">Marcas topo + conforto</span></button>
           </div>
           <div class="budget-divider"></div>
-          <div class="budget-line"><div><b>Lista essencial</b><small>Sem os cinco blocos opcionais</small></div><strong id="essential-total">R$ 2.892,68</strong></div>
-          <div class="budget-line"><div><b>Adicionais selecionados</b><small id="selected-optional-label">5 de 5 blocos incluídos</small></div><strong id="selected-optional-total">+ R$ 290,17</strong></div>
-          <div class="budget-total"><span>Total estimado</span><strong id="budget-total">R$ 3.182,85</strong><small id="budget-per-person">R$ 265,24 por pessoa</small></div>
+          <div class="budget-line"><div><b>Lista essencial</b><small>Sem os cinco blocos opcionais</small></div><strong id="essential-total">Calculando...</strong></div>
+          <div class="budget-line"><div><b>Adicionais selecionados</b><small id="selected-optional-label">Calculando adicionais</small></div><strong id="selected-optional-total">Calculando...</strong></div>
+          <div class="budget-total"><span>Total estimado</span><strong id="budget-total">Calculando...</strong><small id="budget-per-person">Calculando rateio...</small></div>
           <div class="budget-footnote">Valores-base e estabelecimentos conforme a cotação detalhada dos 59 itens. Econômico e Premium são cenários gerais, não cotações unitárias.</div>
         </section>
 
@@ -96,7 +96,7 @@
           </div>
           <p class="panel-intro">Marque ou desmarque os adicionais para simular o impacto no rateio. Para uma decisão coletiva, crie uma proposta na área de votações.</p>
           <div class="optional-list" id="optional-list"></div>
-          <div class="optional-impact"><span>Impacto dos adicionais</span><strong id="optional-impact-value">+ R$ 24,18 <small>/ pessoa</small></strong></div>
+          <div class="optional-impact"><span>Impacto dos adicionais</span><strong id="optional-impact-value">Calculando...</strong></div>
         </section>
       </div>
 
@@ -205,7 +205,7 @@
           <div class="logistics-card"><span>01</span><div><b>Geladeira e freezer</b><p>Descongelar as carnes na parte inferior da geladeira com 12–24 h de antecedência, nunca fora dela no calor. Confirmar se há Air Fryer ou forno.</p></div></div>
           <div class="logistics-card"><span>02</span><div><b>Carvão por turno</b><p>Separar 1 saco de 5 kg para cada um dos quatro turnos de churrasco e reservar o quinto para estender a virada ou grelhar hambúrgueres.</p></div></div>
           <div class="logistics-card"><span>03</span><div><b>Gelo</b><p>São 50 kg no total: comprar 25 kg na chegada e repor os outros 25 kg em 01/01.</p></div></div>
-          <div class="logistics-card"><span>04</span><div><b>Caixinha sugerida</b><p>R$ 280 por pessoa cobre o cenário base completo e deixa R$ 177,15 de margem para imprevistos ou gelo extra. Saldo devolvido via Pix.</p></div></div>
+          <div class="logistics-card"><span>04</span><div><b>Caixinha sugerida</b><p id="logistics-fund-note">Calculando sugestão com base no orçamento e no número de pessoas...</p></div></div>
         </div>
       </section>
     </section>
