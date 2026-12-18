@@ -1205,6 +1205,20 @@
     $('#auth-submit').textContent = signup ? 'Criar conta' : 'Entrar';
     $('#auth-mode-toggle').textContent = signup ? 'Já tenho uma conta · Entrar' : 'Ainda não tenho conta · Criar conta';
   }
+  async function signInWithGoogle() {
+    if (!client) { showToast('Autenticação indisponível no modo demonstração.'); return; }
+    try {
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await client.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo }
+      });
+      if (error) throw error;
+    } catch (error) {
+      showToast(error.message || 'Não foi possível iniciar o login com Google.');
+    }
+  }
+
   async function submitAuth(event) {
     event.preventDefault();
     const email = $('#auth-email').value.trim();
@@ -1273,6 +1287,8 @@
   $('#auth-mode-toggle').addEventListener('click',()=>setAuthMode(authMode==='signup'?'login':'signup'));
   $('#auth-back-button').addEventListener('click',()=>{closeModals();showModal('name-modal');});
   $('#auth-form').addEventListener('submit',submitAuth);
+  $('#google-login-button')?.addEventListener('click',signInWithGoogle);
+  $('#google-login-from-name')?.addEventListener('click',signInWithGoogle);
 
   $('#mobile-menu').addEventListener('click',()=>$('.main-nav').classList.toggle('open'));
   $$('[data-close-modal]').forEach(el=>el.addEventListener('click',closeModals));
