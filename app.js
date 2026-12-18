@@ -1077,7 +1077,10 @@
       const meta=[item.quantity||'Quantidade a definir',item.category,item.stop?`Parada: ${item.stop}`:null].filter(Boolean).join(' · ');
       const priceText=item.already_acquired?'Fora do orçamento':price===null?'No saldo consolidado':money(price);
       const itemBadge=item.already_acquired?'<span class="item-badge">já comprado</span>':optional?'<span class="item-badge">opcional</span>':'';
-      return `<article class="shopping-item ${done?'checked':''}"><button class="check-box ${done?'checked':''}" ${item.already_acquired || !canParticipate()?'disabled':''} data-check-item="${safe(item.id)}" aria-label="Marcar ${safe(item.name)}" title="${canParticipate()?'Marcar como comprado':'Crie uma conta para alterar o checklist'}"></button><div class="item-main"><span class="item-name">${safe(item.name)} ${itemBadge}</span><span class="item-meta">${safe(meta)}${item.note||item.notes?` · ${safe(item.note||item.notes)}`:''}</span></div><div class="item-price"><b>${safe(priceText)}</b><small>${item.already_acquired?'comprado antes da viagem':price===null?'sem preço individual':(state.scenario==='base'?'cotação-base':'estimativa do cenário')}</small></div></article>`;
+      const editButton=canParticipate()
+        ?`<button class="item-edit-button" type="button" data-edit-item="${safe(item.id)}" aria-label="Sugerir edição de ${safe(item.name)}" title="Editar item"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg></button>`
+        :'';
+      return `<article class="shopping-item ${done?'checked':''}"><button class="check-box ${done?'checked':''}" ${item.already_acquired || !canParticipate()?'disabled':''} data-check-item="${safe(item.id)}" aria-label="Marcar ${safe(item.name)}" title="${canParticipate()?'Marcar como comprado':'Crie uma conta para alterar o checklist'}"></button><div class="item-main"><span class="item-name">${safe(item.name)} ${itemBadge}</span><span class="item-meta">${safe(meta)}${item.note||item.notes?` · ${safe(item.note||item.notes)}`:''}</span></div><div class="item-price"><b>${safe(priceText)}</b><small>${item.already_acquired?'comprado antes da viagem':price===null?'sem preço individual':(state.scenario==='base'?'cotação-base':'estimativa do cenário')}</small></div>${editButton}</article>`;
     }).join('') : `<div class="empty-state">Nenhum produto encontrado com esse filtro.</div>`;
   }
   function renderMeals() {
@@ -1248,6 +1251,7 @@
         categorySelect.value=originalCategory;
       }
       if(refreshTitle||quantityMode) titleInput.value=target.name||'';
+      if(refreshTitle&&kind==='edit') quantityInput.value=target.quantity||'';
     }
     categoryField.hidden=kind==='remove'||quantityMode;
     categorySelect.disabled=kind!=='add';
@@ -1579,6 +1583,19 @@
     $('#suggestion-title').readOnly=kind==='quantity';
     showModal('suggestion-modal');
   }
+  function openItemEditSuggestion(itemId){
+    if(!canParticipate()){showToast('Crie uma conta para sugerir alterações.');return;}
+    const item=state.items.find(entry=>String(entry.id)===String(itemId)&&entry.is_active!==false);
+    if(!item){showToast('Este produto não está mais disponível na lista.');return;}
+    $('#suggestion-form').reset();
+    $('#target-item').innerHTML=allActiveItems().filter(entry=>entry.is_shopping_item!==false).map(entry=>`<option value="${safe(entry.id)}">${safe(entry.name)}</option>`).join('');
+    $('#target-item').value=String(item.id);
+    $('#suggestion-kind').value='edit';
+    syncSuggestionFormState(true);
+    $('#suggestion-title').readOnly=false;
+    $('#suggestion-title').focus();
+    showModal('suggestion-modal');
+  }
 
   // Tema claro/escuro com preferência persistida neste navegador.
   const THEME_KEY = 'chacara-theme';
@@ -1667,7 +1684,12 @@
   $('#optional-list').addEventListener('click',e=>{const btn=e.target.closest('[data-toggle-optional]');if(!btn)return;const key=btn.dataset.toggleOptional;state.optionalSelected[key]=!optionalFor(key);renderBudget();renderOptionalList();renderMetrics();});
   $('#item-search').addEventListener('input',e=>{state.search=e.target.value;renderShopping();});
   $('#category-filters').addEventListener('click',e=>{const btn=e.target.closest('[data-category]');if(!btn)return;state.category=btn.dataset.category;renderShopping();});
-  $('#shopping-list').addEventListener('click',e=>{const btn=e.target.closest('[data-check-item]');if(btn)toggleChecked(btn.dataset.checkItem);});
+  $('#shopping-list').addEventListener('click',e=>{
+    const edit=e.target.closest('[data-edit-item]');
+    if(edit){openItemEditSuggestion(edit.dataset.editItem);return;}
+    const btn=e.target.closest('[data-check-item]');
+    if(btn)toggleChecked(btn.dataset.checkItem);
+  });
   $('#suggestions-list').addEventListener('click',e=>{
     const vote=e.target.closest('[data-vote]');if(vote){castVote(vote.dataset.suggestion,Number(vote.dataset.vote));return;}
     const decide=e.target.closest('[data-decide]');if(decide){decideSuggestion(decide.dataset.suggestion,decide.dataset.decide);return;}
