@@ -916,16 +916,16 @@
     const totals = groups.map(group=>{const matched=meatItems.filter(item=>group.test(item));matched.forEach(item=>classified.add(item.id));return {...group,kg:matched.reduce((sum,item)=>sum+parseKg(item),0)};});
     const otherKg = meatItems.filter(item=>!classified.has(item.id)).reduce((sum,item)=>sum+parseKg(item),0);
     if(otherKg>0) totals.push({name:'Outros',key:'pork',kg:otherKg});
-    const totalKg = totals.reduce((sum,group)=>sum+group.kg,0);
+    const totalKg = meatItems.reduce((sum,item)=>sum+parseKg(item),0);
     const totalPrice = meatItems.reduce((sum,item)=>sum+(itemPrice(item)||0),0);
-    const extras = allActiveItems().filter(item => /churrasco & brasa/i.test(item.category||'') && /queijo coalho|p[aã]o de alho/i.test(item.name||''));
+    const extras = allActiveItems().filter(item => /churrasco & brasa/i.test(item.category||'') && /p[aã]o de alho/i.test(item.name||''));
     const pct = value => totalKg ? value/totalKg*100 : 0;
     const label = value => value.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
     $('#meat-heading').textContent = totalKg ? label(totalKg)+' kg na grelha' : 'Itens do churrasco';
     $('#meat-description').textContent = meatItems.length ? 'Composição calculada a partir dos itens ativos da lista de compras.' : 'Nenhuma carne cadastrada na categoria Carnes do Churrasco.';
     $('#meat-total-value').textContent = money(totalPrice);
     const premise=$('#meat-premise');
-    if(premise) premise.textContent = label(totalKg)+' kg de carnes em '+meatItems.length+' itens cadastrados: '+totals.filter(group=>group.kg>0).map(group=>label(group.kg)+' kg '+group.name.toLocaleLowerCase('pt-BR')).join(', ')+'. Quantidades e valores vêm da lista de compras.';
+    if(premise) premise.textContent = label(totalKg)+' kg de carnes em '+meatItems.length+' itens cadastrados: '+totals.filter(group=>group.kg>0).map(group=>label(group.kg)+' kg '+group.name.toLocaleLowerCase('pt-BR')).join(', ')+'. Total calculado pela soma das quantidades dos itens da categoria Carnes do Churrasco.';
     $('#meat-composition').innerHTML = totals.filter(group=>group.kg>0).map(group =>
       '<div class="composition-item"><div class="composition-label"><span class="legend-dot '+group.key+'"></span><b>'+group.name+'</b><strong>'+label(group.kg)+' kg</strong></div><div class="composition-track"><span style="width:'+pct(group.kg).toFixed(1)+'%"></span></div><small>'+pct(group.kg).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% do mix</small></div>'
     ).join('') || '<div class="empty-state">Cadastre carnes para visualizar a composição.</div>';
